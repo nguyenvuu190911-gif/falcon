@@ -40,6 +40,14 @@
 | **Ủng hộ tác giả qua Link4M → APKPure** | [link4m.net/zKvuLs](https://link4m.net/zKvuLs) | Liên kết qua Link4M đến trang FALCON trên APKPure |
 | **Link dự phòng (Link4M → Google Drive)** | [link4m.net/X4eO9](https://link4m.net/X4eO9) | Bản APK dự phòng trên Google Drive |
 
+Các link Link4M có quảng cáo; có thể dùng link tải trực tiếp nếu muốn.
+
+### Tải bản Windows riêng
+
+Tệp EXE Windows là bản tải riêng; kho mã này chứa mã nguồn Android.
+
+- [Tải EXE Windows qua Link4M](https://link4m.net/Krzr6qh) (có quảng cáo)
+- [Tải EXE Windows trực tiếp trên Google Drive](https://drive.google.com/file/d/1nrYET58lEBbkbN7zh5n4jEENXbfDeBkd/view?usp=drive_link)
 ---
 
 ## Hướng Dẫn Nhanh
