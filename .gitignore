@@ -1,0 +1,29 @@
+# Build artifacts
+build/
+app/build/
+.gradle/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing keys & secrets (NEVER COMMIT)
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.env
+.env.*
+secrets/
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.hprof
+*.log
+
+downloads/
+

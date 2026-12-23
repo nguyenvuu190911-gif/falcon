@@ -1,0 +1,2830 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04070D">
+<title>FALCON v6.5.6</title>
+<style>
+  :root {
+    --bg: #04070D;
+    --surface: rgba(16, 23, 37, 0.72);
+    --surface-strong: rgba(20, 29, 46, 0.88);
+    --surface-modal: rgba(13, 19, 32, 0.94);
+    --border: rgba(255, 255, 255, 0.085);
+    --border-spec: rgba(255, 255, 255, 0.14);
+    --primary: #20D775;
+    --primary-2: #10B981;
+    --primary-glow: rgba(32, 215, 117, 0.34);
+    --aura-color: #20D775;
+    --cyan: #38BDF8;
+    --amber: #F59E0B;
+    --purple: #C084FC;
+    --rose: #F472B6;
+    --danger: #EF4444;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --dim: #64748B;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    user-select: none;
+  }
+
+  /* Cinematic Obsidian Canvas + Vignette + Zero-Blur GPU Ambient Orbs (Locked 120FPS) */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(120% 78% at 50% 0%, rgba(18, 30, 52, 0.62) 0%, #04070D 66%);
+  }
+  .ambient-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, transparent 46%, rgba(2, 4, 9, 0.72) 100%);
+  }
+  .ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ambient-orb.o1 {
+    width: 440px;
+    height: 320px;
+    top: -130px;
+    left: 50%;
+    transform: translate3d(-50%, 0, 0);
+    background: radial-gradient(circle, var(--aura-color) 0%, transparent 66%);
+    opacity: 0.22;
+    transition: opacity 0.4s ease;
+  }
+  .ambient-orb.o2 {
+    width: 340px;
+    height: 340px;
+    bottom: 40px;
+    right: -130px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 68%);
+  }
+  .ambient-orb.o3 {
+    width: 310px;
+    height: 310px;
+    bottom: -70px;
+    left: -120px;
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.12) 0%, transparent 68%);
+  }
+
+  input, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+    font-family: inherit;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  .svg-ico {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .svg-ico.sm { width: 14px; height: 14px; }
+  .svg-ico.lg { width: 20px; height: 20px; }
+
+  /* Frosted Cinema Topbar (Locked-120Hz zero-blur-pass obsidian glass surface) */
+  .topbar {
+    position: relative;
+    z-index: 20;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(6, 10, 19, 0.97) 0%, rgba(8, 13, 24, 0.94) 100%);
+    border-bottom: 1px solid var(--border);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .avatar-ring {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    padding: 1.5px;
+    background: linear-gradient(135deg, #F5B82E, #20D775);
+    box-shadow: 0 0 18px rgba(245, 184, 46, 0.28);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.22s var(--ease-spring);
+  }
+  .avatar-ring:active { transform: scale(0.9); }
+  .avatar-ring img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 9.5px;
+    display: block;
+    background: #0F1724;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.35px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .ver-pill {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2.5px 7.5px;
+    border-radius: 99px;
+    background: rgba(32, 215, 117, 0.14);
+    color: var(--primary);
+    border: 1px solid rgba(32, 215, 117, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5.5px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), background 0.2s;
+  }
+  .status-chip:active { transform: scale(0.92); }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 9px var(--primary);
+  }
+  .status-dot.warn {
+    background: var(--amber);
+    box-shadow: 0 0 9px var(--amber);
+    animation: pulseDot 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.24); opacity: 0.7; }
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #CBD5E1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), border-color 0.2s, background 0.2s;
+  }
+  .icon-btn.donate {
+    border-color: rgba(32, 215, 117, 0.34);
+    background: rgba(32, 215, 117, 0.12);
+    color: #6EE7B7;
+  }
+  .icon-btn.info {
+    border-color: rgba(56, 189, 248, 0.32);
+    background: rgba(56, 189, 248, 0.10);
+    color: #7DD3FC;
+  }
+  .icon-btn:active { transform: scale(0.89); }
+
+  /* Locked-120FPS GPU Horizontal ViewPager */
+  .pager-viewport {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .pager-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.34s var(--ease-spring);
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+  .pager-track.dragging {
+    transition: none;
+  }
+  .tab-pane {
+    width: 33.333333%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    contain: layout style paint;
+    transform: translateZ(0);
+  }
+  .tab-inner {
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 13px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* Luxury Obsidian Studio Card (Zero scroll/swipe GPU blur jank, specular top rim) */
+  .card {
+    background: linear-gradient(180deg, rgba(21, 31, 49, 0.92) 0%, rgba(11, 17, 29, 0.94) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.105);
+    transition: border-color 0.24s ease;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    min-height: 22px;
+  }
+  .label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sub-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    border: none;
+    background: transparent;
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 8px;
+    transition: opacity 0.18s, transform 0.18s var(--ease-spring);
+  }
+  .sub-action-link:active { transform: scale(0.92); opacity: 0.75; }
+
+  .platform-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 99px;
+    opacity: 0;
+    transform: translateY(-3px) scale(0.95);
+    transition: all 0.26s var(--ease-spring);
+    pointer-events: none;
+  }
+  .platform-badge.show { opacity: 1; transform: translateY(0) scale(1); }
+  .platform-badge.yt { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.42); color: #FCA5A5; }
+  .platform-badge.tt { background: rgba(45, 212, 191, 0.16); border: 1px solid rgba(45, 212, 191, 0.42); color: #5EEAD4; }
+  .platform-badge.dy { background: rgba(32, 215, 117, 0.16); border: 1px solid rgba(32, 215, 117, 0.42); color: #6EE7B7; }
+  .platform-badge.fb { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.42); color: #93C5FD; }
+  .platform-badge.ig { background: rgba(236, 72, 153, 0.18); border: 1px solid rgba(236, 72, 153, 0.42); color: #F9A8D4; }
+  .platform-badge.li { background: rgba(10, 102, 194, 0.24); border: 1px solid rgba(56, 189, 248, 0.48); color: #7DD3FC; }
+  .platform-badge.x { background: rgba(248, 250, 252, 0.12); border: 1px solid rgba(226, 232, 240, 0.36); color: #F1F5F9; }
+  .platform-badge.hls { background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.42); color: #FCD34D; }
+
+  /* URL Input Row */
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .url-input {
+    width: 100%;
+    height: 46px;
+    background: rgba(4, 7, 13, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 14px;
+    padding: 0 88px 0 13px;
+    color: #fff;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+  .url-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(32, 215, 117, 0.15);
+  }
+  .url-input::placeholder { color: var(--dim); }
+
+  .clear-btn {
+    position: absolute;
+    right: 58px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(148, 163, 184, 0.22);
+    color: #E2E8F0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .clear-btn.show { display: flex; }
+  .clear-btn:active { transform: scale(0.85); }
+
+  .paste-btn {
+    position: absolute;
+    right: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(32, 215, 117, 0.42);
+    background: rgba(32, 215, 117, 0.15);
+    color: #86EFAC;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .paste-btn:active { transform: scale(0.92); }
+
+  .analyze-btn {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #7DD3FC;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), background 0.2s;
+  }
+  .analyze-btn:active { transform: scale(0.9); }
+  .analyze-btn:disabled { opacity: 0.55; }
+  .analyze-btn.spinning .svg-ico { animation: spinSlow 0.9s linear infinite; }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+  /* Preview Card */
+  .preview-card {
+    display: none;
+    margin-top: 11px;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(4, 8, 14, 0.76);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    gap: 10px;
+    align-items: center;
+  }
+  .preview-card.show {
+    display: flex;
+    animation: popIn 0.34s var(--ease-spring) both;
+  }
+  .preview-card.loading .preview-thumb,
+  .preview-card.loading .preview-title {
+    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 75%);
+    background-size: 200% 100%;
+    animation: shimmerPulse 1.2s ease-in-out infinite;
+    color: transparent;
+    border-radius: 8px;
+  }
+  @keyframes shimmerPulse {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .preview-thumb {
+    width: 78px;
+    height: 50px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #111827;
+    flex-shrink: 0;
+  }
+  .preview-meta { min-width: 0; flex: 1; }
+  .preview-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .preview-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .mini-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6.5px;
+    border-radius: 6px;
+    background: rgba(32, 215, 117, 0.16);
+    color: var(--primary);
+  }
+  .mini-tag.blue { background: rgba(56, 189, 248, 0.16); color: #7DD3FC; }
+  .mini-tag.amber { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+
+  /* Format Grid */
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .opt-pill {
+    padding: 10px 4px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.032);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    color: #CBD5E1;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .opt-pill:active { transform: scale(0.93); }
+  .opt-pill .p-main { display: block; font-size: 12.5px; font-weight: 800; }
+  .opt-pill .p-sub { display: block; font-size: 9.5px; color: var(--dim); margin-top: 2px; }
+  .opt-pill.active {
+    background: rgba(32, 215, 117, 0.17);
+    border-color: var(--primary);
+    color: var(--primary);
+    box-shadow: 0 0 18px rgba(32, 215, 117, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .opt-pill.active .p-sub { color: #86EFAC; }
+  .opt-pill.audio.active {
+    background: rgba(192, 132, 252, 0.17);
+    border-color: var(--purple);
+    color: #E9D5FF;
+    box-shadow: 0 0 18px rgba(192, 132, 252, 0.22);
+  }
+  .opt-pill.sub.active {
+    background: rgba(245, 158, 11, 0.17);
+    border-color: var(--amber);
+    color: #FDE68A;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+  }
+
+  /* YouTube Audio & Sub Row */
+  .pro-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    animation: popIn 0.24s var(--ease-spring) both;
+  }
+  .select-box { display: flex; flex-direction: column; gap: 4px; }
+  .select-box label { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .native-select {
+    width: 100%;
+    height: 38px;
+    background: rgba(4, 7, 13, 0.82);
+    color: #F8FAFC;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 11px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .native-select:focus { border-color: var(--primary); }
+
+  .social-notice {
+    display: none;
+    margin-top: 10px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: rgba(32, 215, 117, 0.1);
+    border: 1px solid rgba(32, 215, 117, 0.3);
+    color: #86EFAC;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .social-notice.show {
+    display: block;
+    animation: popIn 0.25s var(--ease-spring) both;
+  }
+
+  /* Hero Download CTA with Studio Specular Sheen */
+  .hero-btn {
+    position: relative;
+    overflow: hidden;
+    contain: layout paint;
+    width: 100%;
+    height: 54px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: linear-gradient(135deg, #22DF79 0%, #0EA974 100%);
+    color: #031109;
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 30px rgba(32, 215, 117, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), box-shadow 0.25s ease;
+  }
+  .hero-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 58%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.30), transparent);
+    transform: translate3d(-160%, 0, 0) skewX(-22deg);
+    animation: btnSheen 1.35s ease-out 0.35s 1;
+    pointer-events: none;
+  }
+  @keyframes btnSheen {
+    0% { transform: translate3d(-160%, 0, 0) skewX(-22deg); }
+    100% { transform: translate3d(260%, 0, 0) skewX(-22deg); }
+  }
+  .hero-btn:active { transform: scale(0.965); }
+  .hero-btn.cancel {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 26px rgba(239, 68, 68, 0.34);
+  }
+  .hero-btn.cancel::after { display: none; }
+
+  /* Home Studio Controls & Recent Cinema Shelf (balances bottom viewport seamlessly) */
+  .home-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: opacity 0.25s ease, transform 0.25s var(--ease-spring);
+  }
+  .home-studio.hidden { display: none; }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .studio-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 11px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    background: rgba(255, 255, 255, 0.032);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+    text-align: left;
+    color: #E2E8F0;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-spring), border-color 0.22s ease, background 0.22s ease;
+  }
+  .studio-tile:active { transform: scale(0.95); }
+  .studio-tile.on {
+    border-color: rgba(32, 215, 117, 0.34);
+    background: rgba(32, 215, 117, 0.075);
+  }
+  .studio-tile.accent-blue {
+    border-color: rgba(56, 189, 248, 0.28);
+    background: rgba(56, 189, 248, 0.07);
+  }
+  .tile-ico-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .studio-tile.on .tile-ico-box {
+    background: rgba(32, 215, 117, 0.16);
+    border-color: rgba(32, 215, 117, 0.36);
+    color: var(--primary);
+  }
+  .studio-tile.accent-blue .tile-ico-box {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: rgba(56, 189, 248, 0.34);
+    color: var(--cyan);
+  }
+  .tile-text { min-width: 0; flex: 1; }
+  .tile-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #F8FAFC;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tile-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 1.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .studio-tile.on .tile-sub { color: #86EFAC; }
+  .studio-tile.accent-blue .tile-sub { color: #BAE6FD; }
+
+  .recent-list { display: flex; flex-direction: column; gap: 7px; }
+  .recent-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    background: rgba(4, 7, 13, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+  }
+  .recent-info { min-width: 0; flex: 1; }
+  .recent-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #F8FAFC;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recent-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+  .recent-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .mini-ico-btn {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .mini-ico-btn.play {
+    border-color: rgba(32, 215, 117, 0.42);
+    background: rgba(32, 215, 117, 0.15);
+    color: #86EFAC;
+  }
+  .mini-ico-btn.cut {
+    border-color: rgba(245, 158, 11, 0.36);
+    background: rgba(245, 158, 11, 0.12);
+    color: #FDE68A;
+  }
+  .mini-ico-btn:active { transform: scale(0.9); }
+
+  .platform-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .plat-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 9.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #CBD5E1;
+  }
+
+  /* Live Progress Card */
+  .progress-card { display: none; border-color: rgba(32, 215, 117, 0.34); }
+  .progress-card.show {
+    display: block;
+    animation: popIn 0.32s var(--ease-spring) both;
+  }
+  .progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .progress-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .progress-pct {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .bar-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .bar-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #20D775, #38BDF8);
+    transition: width 0.28s var(--ease-spring);
+    overflow: hidden;
+  }
+  .bar-fill.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+    animation: barFlow 1.3s linear infinite;
+  }
+  @keyframes barFlow {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+  .progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .progress-speed { color: var(--primary); font-weight: 700; }
+  .progress-log {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .error-banner {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.36);
+    color: #FECACA;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .error-banner.show { display: block; animation: popIn 0.25s var(--ease-spring) both; }
+  .retry-cloud-btn {
+    margin-top: 8px;
+    padding: 7.5px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.15);
+    color: #BAE6FD;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Post-download actions with SVG Checkmark & Cascade */
+  .done-actions {
+    display: none;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--border);
+  }
+  .done-actions.show { display: block; animation: popIn 0.34s var(--ease-spring) both; }
+  .done-actions.show .act-btn {
+    animation: cascadeUp 0.36s var(--ease-spring) both;
+  }
+  .done-actions.show .act-btn:nth-child(1) { animation-delay: 20ms; }
+  .done-actions.show .act-btn:nth-child(2) { animation-delay: 55ms; }
+  .done-actions.show .act-btn:nth-child(3) { animation-delay: 90ms; }
+  .done-actions.show .act-btn:nth-child(4) { animation-delay: 125ms; }
+  @keyframes cascadeUp {
+    from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .done-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .check-svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .check-svg circle {
+    stroke: var(--primary);
+    stroke-width: 2;
+    fill: rgba(32, 215, 117, 0.16);
+  }
+  .check-svg path {
+    stroke: var(--primary);
+    stroke-width: 2.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+  .done-actions.show .check-svg path {
+    animation: drawCheck 0.42s var(--ease-spring) 0.1s forwards;
+  }
+  @keyframes drawCheck {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .act-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 9px 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: #F8FAFC;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .act-btn:active { transform: scale(0.92); }
+  .act-btn.primary { background: rgba(32, 215, 117, 0.16); border-color: rgba(32, 215, 117, 0.45); color: #86EFAC; }
+  .act-btn.dual { background: rgba(192, 132, 252, 0.16); border-color: rgba(192, 132, 252, 0.45); color: #E9D5FF; }
+  .act-btn.capcut { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #FDE68A; }
+
+  /* Library Tab */
+  .lib-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .gallery-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(32, 215, 117, 0.4);
+    background: rgba(32, 215, 117, 0.14);
+    color: #86EFAC;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .gallery-btn:active { transform: scale(0.93); }
+  .lib-tip {
+    font-size: 11px;
+    color: #CBD5E1;
+    background: rgba(192, 132, 252, 0.09);
+    border: 1px solid rgba(192, 132, 252, 0.25);
+    border-radius: 14px;
+    padding: 9px 11px;
+    line-height: 1.45;
+  }
+  .lib-list { display: flex; flex-direction: column; gap: 9px; }
+  .lib-item {
+    background: linear-gradient(180deg, rgba(20, 30, 48, 0.90) 0%, rgba(11, 17, 29, 0.93) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    contain: layout style;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 108px;
+  }
+  .lib-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 5px;
+    word-break: break-word;
+  }
+  .lib-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 9px;
+  }
+  .lib-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 46px 18px;
+    color: var(--dim);
+    font-size: 12.5px;
+  }
+
+  /* Settings Tab */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-title { font-size: 12.5px; font-weight: 700; color: #fff; }
+  .setting-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  .engine-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .engine-opt {
+    padding: 11px 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.035);
+    text-align: left;
+    cursor: pointer;
+    color: #CBD5E1;
+    transition: all 0.2s var(--ease-spring);
+  }
+  .engine-opt:active { transform: scale(0.95); }
+  .engine-opt.active {
+    background: rgba(32, 215, 117, 0.14);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .engine-opt b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .engine-opt span { font-size: 10px; color: var(--muted); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .sec-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(32, 215, 117, 0.4);
+    background: rgba(32, 215, 117, 0.13);
+    color: #86EFAC;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.18s var(--ease-spring);
+  }
+  .sec-btn.blue { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.13); color: #BAE6FD; }
+  .sec-btn.danger { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.13); color: #FCA5A5; }
+  .sec-btn.ghost { border-color: rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: #E2E8F0; }
+  .social-auth-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 2px 0 8px;
+  }
+  .social-auth-grid .sec-btn {
+    padding: 9.5px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sec-btn.indigo { border-color: rgba(14, 165, 233, 0.42); background: rgba(10, 102, 194, 0.18); color: #BAE6FD; }
+  .sec-btn.slate { border-color: rgba(226, 232, 240, 0.28); background: rgba(248, 250, 252, 0.08); color: #F1F5F9; }
+  .sec-btn.connected { border-color: rgba(32, 215, 117, 0.48); background: rgba(32, 215, 117, 0.16); color: #86EFAC; }
+  .sec-btn:active { transform: scale(0.95); }
+
+  .cookies-area {
+    width: 100%;
+    min-height: 78px;
+    background: rgba(4, 7, 13, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 12px;
+    padding: 9px;
+    color: #E2E8F0;
+    font-size: 11px;
+    resize: vertical;
+    outline: none;
+    margin-top: 8px;
+  }
+  .cookies-area:focus { border-color: var(--primary); }
+
+  /* Switch */
+  .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 99px;
+    transition: background 0.22s ease;
+    cursor: pointer;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.24s var(--ease-spring);
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* Floating Glass Bottom Dock with Top Accent Glow */
+  .bottom-nav-wrap {
+    position: relative;
+    z-index: 25;
+    padding: 6px 14px 10px;
+    background: linear-gradient(to top, rgba(4, 7, 13, 0.98) 65%, transparent);
+    flex-shrink: 0;
+  }
+  .bottom-nav {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: linear-gradient(180deg, rgba(14, 22, 37, 0.97) 0%, rgba(9, 15, 26, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 5px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .nav-indicator {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: calc((100% - 10px) / 3);
+    height: calc(100% - 10px);
+    border-radius: 15px;
+    background: rgba(32, 215, 117, 0.14);
+    border: 1px solid rgba(32, 215, 117, 0.34);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.34s var(--ease-spring);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .nav-indicator::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 28%;
+    right: 28%;
+    height: 2px;
+    border-radius: 99px;
+    background: var(--primary);
+    box-shadow: 0 0 10px var(--primary);
+  }
+  .nav-btn {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: transparent;
+    color: var(--dim);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 7px 0;
+    cursor: pointer;
+    transition: color 0.22s ease, transform 0.2s var(--ease-spring);
+  }
+  .nav-btn:active { transform: scale(0.92); }
+  .nav-btn.active { color: var(--primary); }
+  .nav-ico { display: inline-flex; transition: transform 0.28s var(--ease-spring); }
+  .nav-btn.active .nav-ico { transform: translateY(-1.5px) scale(1.08); }
+  .nav-badge {
+    position: absolute;
+    top: 3px;
+    right: 22%;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--primary);
+    color: #04120A;
+    font-size: 9px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-badge.show { display: inline-flex; }
+
+  /* Frosted Cinema Bottom-Sheet Modals (Donate QR & About Us) */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(2, 5, 11, 0.74);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.24s ease both; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box {
+    width: 100%;
+    max-width: 420px;
+    max-height: 84vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(22, 32, 50, 0.96) 0%, rgba(12, 18, 30, 0.98) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 28px;
+    padding: 12px 18px 20px;
+    text-align: center;
+    box-shadow: 0 -18px 56px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    animation: sheetRise 0.38s var(--ease-spring) both;
+  }
+  .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.22);
+    margin: 0 auto 14px;
+  }
+  @keyframes sheetRise {
+    from { opacity: 0; transform: translate3d(0, 68px, 0) scale(0.96); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .modal-box h3 { color: #fff; font-size: 16px; font-weight: 900; letter-spacing: 0.3px; margin-bottom: 4px; }
+  .modal-sub { color: var(--muted); font-size: 11.5px; margin-bottom: 14px; }
+
+  /* Donate GitHub / APKPure VietQR Card */
+  .qr-frame {
+    background: #FFFFFF;
+    border-radius: 22px;
+    padding: 12px;
+    width: 100%;
+    max-width: 248px;
+    margin: 0 auto 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 28px rgba(32, 215, 117, 0.16);
+  }
+  .qr-frame img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+  }
+  .bank-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .bank-name {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    color: #FCA5A5;
+    margin-bottom: 2px;
+  }
+  .bank-owner { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .bank-stk {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 1.1px;
+    margin-top: 3px;
+  }
+
+  /* About Us Studio Showcase */
+  .about-hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 12px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    margin-bottom: 12px;
+  }
+  .about-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    padding: 2px;
+    background: linear-gradient(135deg, #F5B82E, #20D775);
+    flex-shrink: 0;
+  }
+  .about-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+  .about-hero-title { font-size: 14.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; }
+  .about-hero-badge {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(32, 215, 117, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(32, 215, 117, 0.34);
+  }
+  .about-hero-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .about-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; text-align: left; }
+  .feat-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 15px;
+    background: rgba(4, 7, 13, 0.56);
+    border: 1px solid rgba(255, 255, 255, 0.075);
+  }
+  .feat-ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(32, 215, 117, 0.13);
+    border: 1px solid rgba(32, 215, 117, 0.28);
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .feat-ico.cyan { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.28); color: var(--cyan); }
+  .feat-ico.rose { background: rgba(244, 114, 182, 0.13); border-color: rgba(244, 114, 182, 0.28); color: var(--rose); }
+  .feat-ico.amber { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.28); color: var(--amber); }
+  .feat-ico.purple { background: rgba(192, 132, 252, 0.13); border-color: rgba(192, 132, 252, 0.28); color: var(--purple); }
+  .feat-title { font-size: 12px; font-weight: 800; color: #F8FAFC; margin-bottom: 2px; }
+  .feat-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(14, 21, 35, 0.96);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(32, 215, 117, 0.45);
+    color: #fff;
+    padding: 8.5px 16px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.26s var(--ease-spring);
+    z-index: 80;
+    max-width: 88%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<style>
+#falconIntro{display:block;position:fixed;inset:0;width:100%;height:100%;background:#020612;overflow:hidden;z-index:2147483646;transition:opacity .36s ease;touch-action:manipulation;outline:none;cursor:pointer;will-change:opacity;transform:translateZ(0)}
+#falconIntro video{position:absolute;inset:0;margin:auto;max-width:none;pointer-events:none;display:block;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .16s ease-out;background:#020612;will-change:opacity;transform:translateZ(0)}
+#falconIntro video.ready{opacity:1}
+#falconIntro video::-webkit-media-controls,
+#falconIntro video::-webkit-media-controls-enclosure,
+#falconIntro video::-webkit-media-controls-panel,
+#falconIntro video::-webkit-media-controls-play-button,
+#falconIntro video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none!important;opacity:0!important;pointer-events:none!important}
+#falconIntro.leaving{opacity:0}
+#falconIntro[hidden]{display:none}
+body.intro-active .ambient-bg,
+body.intro-active .topbar,
+body.intro-active .pager-viewport,
+body.intro-active .bottom-nav-wrap{visibility:hidden}
+</style>
+<div id="falconIntro" tabindex="0" role="button" aria-label="Bỏ qua đoạn mở đầu"><video muted playsinline webkit-playsinline disablepictureinpicture preload="auto" poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3Crect width='100%25' height='100%25' fill='%23020612'/%3E%3C/svg%3E" aria-hidden="true"></video></div>
+<script>
+(function(){
+  const layer=document.getElementById('falconIntro'),v=layer.querySelector('video');
+  const nativeApp=true, page=document.getElementById('downloadPage');
+  let ended=true,wide=false,watch,cleanup,playGate,serial=0,started=false,domDone=document.readyState!=='loading';
+  if(!domDone){
+    document.addEventListener('DOMContentLoaded',()=>{domDone=true},{once:true});
+  }
+  function revealFrame(){if(!ended)v.classList.add('ready')}
+  function scheduleReveal(n){
+    if(typeof v.requestVideoFrameCallback==='function'){
+      v.requestVideoFrameCallback(()=>{
+        if(n!==serial||ended)return;
+        v.requestVideoFrameCallback(()=>{if(n===serial)revealFrame()});
+      });
+    }else if(typeof requestAnimationFrame==='function'){
+      requestAnimationFrame(()=>{if(n===serial)revealFrame()});
+    }else{
+      revealFrame();
+    }
+  }
+  function finish(now=false){
+    if(ended)return;
+    ended=true;clearTimeout(watch);clearTimeout(playGate);
+    document.body.classList.remove('intro-active');
+    v.pause();v.onerror=null;v.onended=null;v.onplaying=null;v.oncanplay=null;
+    if(page){page.hidden=false;document.documentElement.classList.remove('playing');window.dispatchEvent(new Event('resize'))}
+    function release(){
+      const focused=document.activeElement===layer;
+      layer.hidden=true;v.classList.remove('ready');v.removeAttribute('src');v.load();
+      if(nativeApp){
+        layer.remove();
+        if(window.AndroidBridge&&typeof AndroidBridge.onIntroFinished==='function')AndroidBridge.onIntroFinished()
+      }else if(focused)document.querySelector('.replay').focus({preventScroll:true})
+    }
+    if(now)release();else{layer.classList.add('leaving');cleanup=setTimeout(release,385)}
+  }
+  function start(auto){
+    const n=++serial;
+    clearTimeout(cleanup);clearTimeout(playGate);ended=false;started=false;v.classList.remove('ready');
+    if(auto&&((nativeApp&&location.hash==='#direct')||matchMedia('(prefers-reduced-motion: reduce)').matches)){finish(true);return}
+    document.body.classList.add('intro-active');
+    if(page){page.hidden=true;document.documentElement.classList.add('playing')}
+    layer.hidden=false;layer.classList.remove('leaving');layer.focus({preventScroll:true});
+    wide=innerWidth>=innerHeight;
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.autoplay=false;
+    v.onerror=()=>finish(true);v.onended=()=>finish();
+    v.onplaying=()=>{if(n===serial)scheduleReveal(n)};
+    v.src=wide?'./wide.mp4':'./portrait.mp4';
+    v.load();
+    function beginPlay(){
+      if(started||ended||n!==serial)return;
+      if(!domDone){
+        document.addEventListener('DOMContentLoaded',beginPlay,{once:true});
+        return;
+      }
+      started=true;clearTimeout(playGate);v.oncanplay=null;
+      try{const p=v.play();if(p)p.catch(()=>{if(n===serial)finish(true)})}catch(_){finish(true)}
+    }
+    if(v.readyState>=3){
+      beginPlay();
+    }else{
+      v.oncanplay=beginPlay;
+      playGate=setTimeout(beginPlay,260);
+    }
+    watch=setTimeout(()=>finish(true),nativeApp?11300:20000);
+  }
+  window.dismissFalconIntro=()=>finish(true);
+  layer.onclick=()=>finish();
+  layer.onkeydown=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();finish()}};
+  if(page)document.querySelector('.replay').onclick=()=>start(false);
+  start(true)
+})();
+</script>
+
+<div class="ambient-bg">
+  <div class="ambient-orb o1"></div>
+  <div class="ambient-orb o2"></div>
+  <div class="ambient-orb o3"></div>
+  <div class="ambient-vignette"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand-wrap">
+    <div class="avatar-ring" onclick="openAbout()" title="Về FALCON">
+      <img src="./falcon_logo.png" alt="FALCON">
+    </div>
+    <div class="brand-row">
+      <span class="brand-title" style="letter-spacing:1.1px;">FALCON</span>
+      <span class="ver-pill">v6.5.6</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="status-chip" onclick="switchTab('settings')" id="engineChip">
+      <span class="status-dot" id="engineDot"></span>
+      <span id="engineChipText">Sẵn sàng</span>
+    </div>
+    <button class="icon-btn info" onclick="openAbout()" aria-label="Về ứng dụng" title="Tính năng &amp; Về chúng tôi">
+      <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5"/><path d="M12 8h.01"/></svg>
+    </button>
+    <button class="icon-btn donate" onclick="openDonate()" aria-label="Ủng hộ" title="Ủng hộ VietQR">
+      <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.4-9.2C1.2 8 3.1 4.5 6.8 4.5c2 0 3.6 1 5.2 2.9 1.6-1.9 3.2-2.9 5.2-2.9 3.7 0 5.6 3.5 4.2 6.8-1.9 4.5-9.4 9.2-9.4 9.2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="pager-viewport" id="pagerViewport">
+  <div class="pager-track" id="pagerTrack">
+  <!-- TAB 1: DOWNLOAD -->
+  <section id="tab-download" class="tab-pane">
+    <div class="tab-inner">
+    <div class="card">
+      <div class="card-head">
+        <span class="label">Liên kết</span>
+        <span class="platform-badge" id="platformBadge"></span>
+      </div>
+
+      <div class="input-row">
+        <div class="input-wrap">
+          <input id="urlInput" class="url-input mono" type="url" autocomplete="off" spellcheck="false"
+                 placeholder="Dán link YouTube, TikTok, IG, FB, X, LinkedIn..."
+                 oninput="onUrlChanged(this.value)">
+          <button id="clearBtn" class="clear-btn" onclick="clearUrl()" aria-label="Xóa link">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+          <button class="paste-btn" onclick="pasteFromClipboard()">Dán</button>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeCurrentUrl()" title="Phân tích luồng">
+          <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+
+      <div class="preview-card" id="previewCard">
+        <img id="previewThumb" class="preview-thumb" alt="">
+        <div class="preview-meta">
+          <div class="preview-title" id="previewTitle">Đang phân tích...</div>
+          <div class="preview-tags" id="previewTags"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="label">Chất lượng</span>
+      </div>
+      <div class="pill-grid">
+        <div class="opt-pill active" data-q="max" data-m="mp4" onclick="selectPreset(this)">
+          <span class="p-main">Max 4K</span>
+          <span class="p-sub">Tốt nhất</span>
+        </div>
+        <div class="opt-pill" data-q="1080" data-m="mp4" onclick="selectPreset(this)">
+          <span class="p-main">1080p</span>
+          <span class="p-sub">Full HD</span>
+        </div>
+        <div class="opt-pill" data-q="720" data-m="mp4" onclick="selectPreset(this)">
+          <span class="p-main">720p</span>
+          <span class="p-sub">HD</span>
+        </div>
+        <div class="opt-pill" data-q="480" data-m="mp4" onclick="selectPreset(this)">
+          <span class="p-main">480p</span>
+          <span class="p-sub">Nhẹ</span>
+        </div>
+        <div class="opt-pill audio" data-q="320k" data-m="mp3" onclick="selectPreset(this)">
+          <span class="p-main">MP3</span>
+          <span class="p-sub">320k</span>
+        </div>
+        <div class="opt-pill audio" data-q="best" data-m="m4a" onclick="selectPreset(this)">
+          <span class="p-main">M4A</span>
+          <span class="p-sub">AAC</span>
+        </div>
+        <div class="opt-pill audio" data-q="lossless" data-m="flac" onclick="selectPreset(this)">
+          <span class="p-main">FLAC</span>
+          <span class="p-sub">Lossless</span>
+        </div>
+        <div class="opt-pill sub" data-q="sub" data-m="srt" onclick="selectPreset(this)">
+          <span class="p-main">Sub</span>
+          <span class="p-sub">VI / EN</span>
+        </div>
+      </div>
+
+      <div class="pro-row" id="videoOptionsRow">
+        <div class="select-box" id="audioTrackBox">
+          <label for="audioTrackSelect" id="audioTrackLabel">Lồng tiếng</label>
+          <select id="audioTrackSelect" class="native-select" onchange="onAudioTrackChanged()">
+            <option value="dual_vi_en" id="optDualAudio" selected>Song ngữ VI + EN</option>
+            <option value="auto">Giọng gốc (Original)</option>
+            <option value="vi">Tiếng Việt (Lồng tiếng)</option>
+            <option value="en">Tiếng Anh (English)</option>
+          </select>
+        </div>
+        <div class="select-box" id="subtitleBox">
+          <label for="subtitleSelect">Phụ đề</label>
+          <select id="subtitleSelect" class="native-select" onchange="savePrefs()">
+            <option value="embed_vi_en" selected>Nhúng VI + EN</option>
+            <option value="srt_sidecar">Kèm file .SRT</option>
+            <option value="embed_vi">Nhúng VI</option>
+            <option value="off">Tắt phụ đề</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="socialOriginalNotice" class="social-notice">
+        Best Quality · Giữ 100% giọng nói &amp; nhạc gốc
+      </div>
+    </div>
+
+    <button id="downloadBtn" class="hero-btn" onclick="onDownloadButtonClick()">
+      <span id="downloadBtnIcon" style="display:inline-flex;">
+        <svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+      </span>
+      <span id="downloadBtnText">TẢI XUỐNG</span>
+    </button>
+
+    <!-- Studio Quick Controls + Recent Shelf (fills bottom cleanly before/after download) -->
+    <div id="homeStudioSection" class="home-studio">
+      <div class="card">
+        <div class="card-head">
+          <span class="label">Tùy chỉnh nhanh</span>
+          <button class="sub-action-link" onclick="switchTab('settings')">Cài đặt ›</button>
+        </div>
+        <div class="quick-grid">
+          <button class="studio-tile on" id="tileMuxBtn" onclick="toggleQuickMux()">
+            <span class="tile-ico-box">
+              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9l6 3-6 3V9z"/></svg>
+            </span>
+            <span class="tile-text">
+              <span class="tile-title" style="display:block;">Ảnh + Nhạc</span>
+              <span class="tile-sub" id="tileMuxSub" style="display:block;">Ghép MP4 gốc</span>
+            </span>
+          </button>
+
+          <button class="studio-tile on" id="tileAriaBtn" onclick="toggleQuickAria()">
+            <span class="tile-ico-box">
+              <svg class="svg-ico" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            </span>
+            <span class="tile-text">
+              <span class="tile-title" style="display:block;">Turbo 16 Luồng</span>
+              <span class="tile-sub" id="tileAriaSub" style="display:block;">Aria2c Đang bật</span>
+            </span>
+          </button>
+
+          <button class="studio-tile on" id="tileEngineBtn" onclick="toggleQuickEngine()">
+            <span class="tile-ico-box">
+              <svg class="svg-ico" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4"/></svg>
+            </span>
+            <span class="tile-text">
+              <span class="tile-title" style="display:block;">Động cơ</span>
+              <span class="tile-sub" id="tileEngineSub" style="display:block;">Trên máy · 4K</span>
+            </span>
+          </button>
+
+          <button class="studio-tile accent-blue" onclick="openAbout()">
+            <span class="tile-ico-box">
+              <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            </span>
+            <span class="tile-text">
+              <span class="tile-title" style="display:block;">Về FALCON</span>
+              <span class="tile-sub" style="display:block;">Tính năng v6.5.6</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="label" id="recentShelfLabel">Gần đây</span>
+          <button class="sub-action-link" onclick="switchTab('library')">Tất cả ›</button>
+        </div>
+        <div id="recentShelf"></div>
+      </div>
+    </div>
+
+    <div id="progressCard" class="card progress-card">
+      <div class="progress-top">
+        <div class="progress-title" id="progTitle">Đang xử lý...</div>
+        <div class="progress-pct mono tnum" id="progPct">0%</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill active" id="progBar"></div>
+      </div>
+      <div class="progress-stats mono tnum">
+        <span class="progress-speed" id="progSpeed">Kết nối...</span>
+        <span id="progEta">ETA: --:--</span>
+        <span id="progSize"></span>
+      </div>
+      <div class="progress-log mono" id="progLog"></div>
+
+      <div class="error-banner" id="errorBanner">
+        <div id="errorText"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button id="errorLoginBtn" class="retry-cloud-btn" style="display:none;background:linear-gradient(135deg,#20D775,#10B981);color:#04120A;border:none;font-weight:800;margin-top:0;" onclick="loginFromError()">🔐 Đăng nhập</button>
+          <button class="retry-cloud-btn" style="margin-top:0;" onclick="retryWithCloud()">☁️ Thử qua Cloud</button>
+        </div>
+      </div>
+
+      <div class="done-actions" id="doneActions">
+        <div class="done-label">
+          <svg class="check-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+          <span id="doneLabel">Đã lưu vào Bộ sưu tập</span>
+        </div>
+        <div class="action-grid">
+          <button class="act-btn primary" onclick="openLastMedia()">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+            <span>Xem</span>
+          </button>
+          <button class="act-btn dual" onclick="openLastDual()">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>
+            <span>Đổi giọng</span>
+          </button>
+          <button class="act-btn capcut" onclick="shareLast('capcut')">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4L8.2 15.8M14.5 14.5L20 20M8.2 8.2L12 12"/></svg>
+            <span>CapCut</span>
+          </button>
+          <button class="act-btn" onclick="shareLast('generic')">
+            <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <span>Gửi</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIBRARY -->
+  <section id="tab-library" class="tab-pane">
+    <div class="tab-inner">
+    <div class="card">
+      <div class="lib-header">
+        <span class="label">Thư viện (<span id="libCount" class="tnum">0</span>)</span>
+        <button class="gallery-btn" onclick="openSystemGallery()">
+          <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
+          <span>Mở Gallery</span>
+        </button>
+      </div>
+    </div>
+    <div class="lib-tip">
+      💡 <b>Đổi giọng VI ↔ EN &amp; Sub:</b> Bấm <b>🎧 Giọng</b> (mở bằng <b>VLC</b> / <b>Mi Video</b>) → chạm <b>💬</b> góc dưới để đổi tiếng &amp; phụ đề trực tiếp.
+    </div>
+    <div id="libList" class="lib-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SETTINGS -->
+  <section id="tab-settings" class="tab-pane">
+    <div class="tab-inner">
+    <div class="card">
+      <div class="card-head"><span class="label">Động cơ</span></div>
+      <div class="engine-switch">
+        <button id="engNativeBtn" class="engine-opt active" onclick="setEngineMode('native')">
+          <b>📱 Trên máy</b>
+          <span>4K Turbo · IP riêng</span>
+        </button>
+        <button id="engCloudBtn" class="engine-opt" onclick="setEngineMode('cloud')">
+          <b>☁️ Cloud</b>
+          <span>Dự phòng</span>
+        </button>
+      </div>
+
+      <div class="setting-row" style="margin-top:8px;">
+        <div>
+          <div class="setting-title">🎬 Ghép Ảnh + Nhạc thành Video</div>
+          <div class="setting-sub">Tắt để lưu riêng Ảnh (Gallery) &amp; Nhạc MP3 (Music)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="muxPhotoAudioToggle" checked onchange="savePrefs()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">⚡ Tăng tốc 16 luồng Aria2c</div>
+          <div class="setting-sub">Tối ưu tốc độ YouTube 4K (tự tắt cho MXH)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="aria2Toggle" checked onchange="savePrefs()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Lõi yt-dlp</div>
+          <div class="setting-sub mono" id="ytdlpVersionText">Đang kiểm tra...</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="sec-btn" id="updateStableBtn" onclick="triggerUpdateYtDlp(false)">Cập nhật Stable</button>
+        <button class="sec-btn blue" id="updateNightlyBtn" onclick="triggerUpdateYtDlp(true)">Cập nhật Nightly</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="label">Tài khoản MXH &amp; Cookies</span>
+        <span class="platform-badge show" id="cookiesStatusBadge" style="background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.25);color:var(--muted);">Chưa nạp</span>
+      </div>
+      <div class="social-auth-grid">
+        <button class="sec-btn" id="igLoginBtn" onclick="openSocialLogin('instagram')">📸 Instagram</button>
+        <button class="sec-btn blue" id="fbLoginBtn" onclick="openSocialLogin('facebook')">📘 Facebook</button>
+        <button class="sec-btn indigo" id="liLoginBtn" onclick="openSocialLogin('linkedin')">💼 LinkedIn</button>
+        <button class="sec-btn slate" id="xLoginBtn" onclick="openSocialLogin('twitter')">𝕏 X / Twitter</button>
+      </div>
+      <textarea id="cookiesInput" class="cookies-area mono" placeholder="Hoặc dán cookies.txt / JSON thủ công (18+ / riêng tư)"></textarea>
+      <div class="btn-row">
+        <button class="sec-btn" onclick="saveCookiesAction()">Lưu</button>
+        <button class="sec-btn danger" onclick="clearCookiesAction()">Xóa</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="setting-row" style="padding-top:0;">
+        <div>
+          <div class="setting-title">FALCON</div>
+          <div class="setting-sub mono">v6.5.6 (Build 32) · Android Standalone</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="gallery-btn" style="border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.13);color:#BAE6FD;" onclick="openAbout()">Tính năng</button>
+          <button class="gallery-btn" onclick="openDonate()">Ủng hộ</button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav">
+    <div class="nav-indicator" id="navIndicator"></div>
+    <button id="nav-download" class="nav-btn active" onclick="switchTab('download')">
+      <span class="nav-ico">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5L16.5 11"/><path d="M5 19h14"/></svg>
+      </span>
+      <span>Tải xuống</span>
+    </button>
+    <button id="nav-library" class="nav-btn" onclick="switchTab('library')">
+      <span class="nav-ico">
+        <svg class="svg-ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+      </span>
+      <span>Thư viện</span>
+      <span class="nav-badge tnum" id="navLibBadge">0</span>
+    </button>
+    <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">
+      <span class="nav-ico">
+        <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </span>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Donate Bottom-Sheet Modal (GitHub / APKPure VietQR) -->
+<div id="donateModal" class="modal-overlay" onclick="closeDonate()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <h3>ỦNG HỘ FALCON</h3>
+    <p class="modal-sub">Miễn phí 100% · Không quảng cáo · Quét mã VietQR</p>
+    <div class="qr-frame">
+      <img src="./falcon_logo.png" alt="GitHub / APKPure VietQR">
+    </div>
+    <div class="bank-pill">
+      <div class="bank-name">GitHub / APKPure · VIETQR · NAPAS 247</div>
+      <div class="bank-owner">FALCON Studio · phongvu-dev</div>
+      <div class="bank-stk mono">github.com/nguyenvuu190911-gif/falcon</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="sec-btn" style="height:46px;" onclick="copyDonateAccount()">
+        <svg class="svg-ico sm" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Sao chép STK</span>
+      </button>
+      <button class="sec-btn ghost" style="height:46px;" onclick="closeDonate()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- About Us & Features Bottom-Sheet Modal -->
+<div id="aboutModal" class="modal-overlay" onclick="closeAbout()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="about-hero">
+      <div class="about-avatar">
+        <img src="./falcon_logo.png" alt="FALCON">
+      </div>
+      <div style="min-width:0;flex:1;">
+        <div class="about-hero-title" style="letter-spacing:0.9px;">FALCON</div>
+        <span class="about-hero-badge">v6.5.6 PRO · Build 32</span>
+        <div class="about-hero-desc">Trình tải video 4K60, tin tức &amp; ghép Ảnh + Nhạc chuẩn gốc chạy trực tiếp trên Android (120Hz).</div>
+      </div>
+    </div>
+
+    <div class="about-list">
+      <div class="feat-item">
+        <span class="feat-ico">
+          <svg class="svg-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </span>
+        <div>
+          <div class="feat-title">YouTube 4K60 &amp; Song ngữ VI + EN</div>
+          <div class="feat-desc">Tăng tốc Aria2c 16 luồng, giữ 2 kênh lồng tiếng Tiếng Việt + English gốc (chuẩn MrBeast / Mark Rober) &amp; phụ đề EN + VI sạch trùng cue.</div>
+        </div>
+      </div>
+
+      <div class="feat-item">
+        <span class="feat-ico cyan">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </span>
+        <div>
+          <div class="feat-title">TikTok &amp; Douyin Không Logo</div>
+          <div class="feat-desc">Giữ trọn 100% giọng nói + nhạc gốc ở độ phân giải cao nhất, hỗ trợ cả bài đăng /photo/ nhiều ảnh trượt.</div>
+        </div>
+      </div>
+
+      <div class="feat-item">
+        <span class="feat-ico rose">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+        </span>
+        <div>
+          <div class="feat-title">Instagram, Facebook, X &amp; LinkedIn</div>
+          <div class="feat-desc">Tải trọn bộ Reel, Video HD, Story 24h, IG Highlight nhiều slide, cùng Video, Ảnh gốc &amp; Tin tức / Bài viết từ X (Twitter) và LinkedIn.</div>
+        </div>
+      </div>
+
+      <div class="feat-item">
+        <span class="feat-ico amber">
+          <svg class="svg-ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 9l6 3-6 3V9z"/></svg>
+        </span>
+        <div>
+          <div class="feat-title">Tự Ghép Ảnh + Nhạc bằng FFmpeg</div>
+          <div class="feat-desc">Tự động đóng gói Ảnh gốc HD + Nhạc nền thành Video MP4 xem ngay trong Gallery, hoặc bật tách riêng Ảnh + MP3 320kbps.</div>
+        </div>
+      </div>
+
+      <div class="feat-item">
+        <span class="feat-ico purple">
+          <svg class="svg-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <div>
+          <div class="feat-title">100% Trên Máy · Riêng Tư &amp; Siêu Tốc</div>
+          <div class="feat-desc">Chạy trực tiếp yt-dlp + FFmpeg + Aria2c ngay trên điện thoại bằng IP riêng, lưu Gallery tự động &amp; gửi 1 chạm CapCut / VLC.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="sec-btn" style="height:46px;" onclick="switchAboutToDonate()">
+        <svg class="svg-ico sm" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.4-9.2C1.2 8 3.1 4.5 6.8 4.5c2 0 3.6 1 5.2 2.9 1.6-1.9 3.2-2.9 5.2-2.9 3.7 0 5.6 3.5 4.2 6.8-1.9 4.5-9.4 9.2-9.4 9.2z"/></svg>
+        <span>Ủng hộ VietQR</span>
+      </button>
+      <button class="sec-btn ghost" style="height:46px;" onclick="closeAbout()">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const hasBridge = typeof AndroidBridge !== 'undefined';
+  const TAB_ORDER = ['download', 'library', 'settings'];
+
+  const SVG_PLAY_SM = '<svg class="svg-ico sm" viewBox="0 0 24 24"><polygon points="7 5 19 12 7 19 7 5"/></svg>';
+  const SVG_CUT_SM = '<svg class="svg-ico sm" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M20 4L8.2 15.8M14.5 14.5L20 20M8.2 8.2L12 12"/></svg>';
+  const SVG_DOWNLOAD_LG = '<svg class="svg-ico lg" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>';
+  const SVG_STOP_LG = '<svg class="svg-ico lg" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+
+  let state = {
+    tab: 'download',
+    quality: 'max',
+    mode: 'mp4',
+    engineMode: 'native',
+    isDownloading: false,
+    lastItem: null,
+    history: [],
+    historyLoaded: false,
+    lastHistorySig: '',
+    videoAudioTrackPref: 'dual_vi_en',
+    audioOnlyTrackPref: 'auto'
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function syncStudioHomeTiles() {
+    const muxOn = document.getElementById('muxPhotoAudioToggle').checked;
+    const ariaOn = document.getElementById('aria2Toggle').checked;
+    const isNative = state.engineMode !== 'cloud';
+
+    const muxTile = document.getElementById('tileMuxBtn');
+    const muxSub = document.getElementById('tileMuxSub');
+    if (muxTile && muxSub) {
+      muxTile.classList.toggle('on', muxOn);
+      muxSub.textContent = muxOn ? 'Ghép MP4 gốc' : 'Tách Ảnh + MP3';
+    }
+
+    const ariaTile = document.getElementById('tileAriaBtn');
+    const ariaSub = document.getElementById('tileAriaSub');
+    if (ariaTile && ariaSub) {
+      ariaTile.classList.toggle('on', ariaOn);
+      ariaSub.textContent = ariaOn ? 'Aria2c Đang bật' : 'Aria2c Đã tắt';
+    }
+
+    const engTile = document.getElementById('tileEngineBtn');
+    const engSub = document.getElementById('tileEngineSub');
+    if (engTile && engSub) {
+      engTile.classList.toggle('on', isNative);
+      engTile.classList.toggle('accent-blue', !isNative);
+      engSub.textContent = isNative ? 'Trên máy · 4K' : 'Cloud dự phòng';
+    }
+  }
+
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('pv_prefs_v62') || '{}');
+      if (saved.engineMode) state.engineMode = saved.engineMode;
+      if (saved.audioTrack) {
+        state.videoAudioTrackPref = saved.audioTrack;
+        document.getElementById('audioTrackSelect').value = saved.audioTrack;
+      }
+      if (saved.audioOnlyTrack) state.audioOnlyTrackPref = saved.audioOnlyTrack;
+      if (saved.subtitleMode) document.getElementById('subtitleSelect').value = saved.subtitleMode;
+      if (typeof saved.useAria2 === 'boolean') document.getElementById('aria2Toggle').checked = saved.useAria2;
+      if (typeof saved.muxPhotoAudio === 'boolean') document.getElementById('muxPhotoAudioToggle').checked = saved.muxPhotoAudio;
+      if (saved.quality && saved.mode) {
+        const pill = Array.from(document.querySelectorAll('.opt-pill')).find(
+          p => p.getAttribute('data-q') === saved.quality && p.getAttribute('data-m') === saved.mode
+        );
+        if (pill) {
+          document.querySelectorAll('.opt-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          state.quality = saved.quality;
+          state.mode = saved.mode;
+        }
+      }
+    } catch (_) {}
+    applyEngineModeUI();
+    syncStudioHomeTiles();
+    updateVideoOptionsVisibility();
+    renderRecentShelf();
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('pv_prefs_v62', JSON.stringify({
+        engineMode: state.engineMode,
+        quality: state.quality,
+        mode: state.mode,
+        audioTrack: state.videoAudioTrackPref,
+        audioOnlyTrack: state.audioOnlyTrackPref,
+        subtitleMode: document.getElementById('subtitleSelect').value,
+        useAria2: document.getElementById('aria2Toggle').checked,
+        muxPhotoAudio: document.getElementById('muxPhotoAudioToggle').checked
+      }));
+    } catch (_) {}
+    syncStudioHomeTiles();
+  }
+
+  function toggleQuickMux() {
+    const el = document.getElementById('muxPhotoAudioToggle');
+    el.checked = !el.checked;
+    savePrefs();
+    showToast(el.checked ? 'Ảnh + Nhạc: Tự ghép thành Video MP4' : 'Ảnh + Nhạc: Lưu riêng Ảnh & MP3 320k');
+  }
+
+  function toggleQuickAria() {
+    const el = document.getElementById('aria2Toggle');
+    el.checked = !el.checked;
+    savePrefs();
+    showToast(el.checked ? 'Đã bật tăng tốc Aria2c 16 luồng' : 'Đã tắt Aria2c');
+  }
+
+  function toggleQuickEngine() {
+    setEngineMode(state.engineMode === 'cloud' ? 'native' : 'cloud');
+  }
+
+  function switchTab(tab) {
+    const newIdx = TAB_ORDER.indexOf(tab);
+    if (newIdx < 0) return;
+    state.tab = tab;
+    const track = document.getElementById('pagerTrack');
+    const indicator = document.getElementById('navIndicator');
+    if (track) {
+      track.classList.remove('dragging');
+      track.style.transform = `translate3d(${-newIdx * 33.333333}%, 0, 0)`;
+    }
+    if (indicator) {
+      indicator.style.transition = '';
+      indicator.style.transform = `translate3d(${newIdx * 100}%, 0, 0)`;
+    }
+    TAB_ORDER.forEach(t => {
+      document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+    });
+    // Never block the 120Hz GPU slide animation with synchronous IPC / DOM rebuilds
+    if (tab === 'library' && hasBridge && !state.historyLoaded) {
+      setTimeout(() => {
+        if (!state.historyLoaded) {
+          try { renderHistory(JSON.parse(AndroidBridge.getHistory())); } catch (_) {}
+        }
+      }, 360);
+    }
+    if (tab === 'settings' && hasBridge) {
+      setTimeout(() => AndroidBridge.refreshEngineStatus(), 420);
+    }
+  }
+
+  // Native 120Hz Live Finger-Tracking Horizontal ViewPager Swipe
+  (function initSwipeNav() {
+    const viewport = document.getElementById('pagerViewport');
+    const track = document.getElementById('pagerTrack');
+    const indicator = document.getElementById('navIndicator');
+    if (!viewport || !track || !indicator) return;
+    let sx = 0, sy = 0, st = 0, locked = null, curIdx = 0, lastDx = 0;
+
+    viewport.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      st = performance.now();
+      curIdx = TAB_ORDER.indexOf(state.tab);
+      locked = null;
+      lastDx = 0;
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', e => {
+      if (e.touches.length !== 1 || locked === 'v') return;
+      const dx = e.touches[0].clientX - sx;
+      const dy = e.touches[0].clientY - sy;
+      if (locked === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+          locked = 'h';
+          track.classList.add('dragging');
+          indicator.style.transition = 'none';
+        } else {
+          locked = 'v';
+          return;
+        }
+      }
+      if (locked === 'h') {
+        const w = viewport.clientWidth || window.innerWidth || 360;
+        let effDx = dx;
+        if ((curIdx === 0 && dx > 0) || (curIdx === TAB_ORDER.length - 1 && dx < 0)) {
+          effDx = dx * 0.28; // rubber-band edge resistance
+        }
+        lastDx = effDx;
+        const basePx = -curIdx * w;
+        track.style.transform = `translate3d(${basePx + effDx}px, 0, 0)`;
+        const progress = Math.max(0, Math.min(TAB_ORDER.length - 1, curIdx - (effDx / w)));
+        indicator.style.transform = `translate3d(${progress * 100}%, 0, 0)`;
+      }
+    }, { passive: true });
+
+    function finishSwipe() {
+      if (locked !== 'h') { locked = null; return; }
+      locked = null;
+      const w = viewport.clientWidth || window.innerWidth || 360;
+      const dt = Math.max(16, performance.now() - st);
+      const velocity = Math.abs(lastDx) / dt;
+      let targetIdx = curIdx;
+      if (Math.abs(lastDx) > w * 0.24 || (velocity > 0.42 && Math.abs(lastDx) > 36)) {
+        targetIdx = lastDx < 0 ? Math.min(TAB_ORDER.length - 1, curIdx + 1) : Math.max(0, curIdx - 1);
+      }
+      switchTab(TAB_ORDER[targetIdx]);
+    }
+    viewport.addEventListener('touchend', finishSwipe, { passive: true });
+    viewport.addEventListener('touchcancel', finishSwipe, { passive: true });
+  })();
+
+  function setEngineMode(mode) {
+    state.engineMode = mode;
+    savePrefs();
+    applyEngineModeUI();
+    showToast(mode === 'native' ? 'Chế độ Trên máy (Turbo 4K)' : 'Chế độ Cloud dự phòng');
+  }
+
+  function applyEngineModeUI() {
+    document.getElementById('engNativeBtn').classList.toggle('active', state.engineMode === 'native');
+    document.getElementById('engCloudBtn').classList.toggle('active', state.engineMode === 'cloud');
+    syncStudioHomeTiles();
+  }
+
+  function extractUrl(text) {
+    if (!text) return '';
+    const m = String(text).match(/https?:\/\/[^\s]+/);
+    return m ? m[0].replace(/[\/?,.;:!)\]\}”’"']+$/, '') : String(text).trim();
+  }
+
+  function onAudioTrackChanged() {
+    const val = document.getElementById('audioTrackSelect').value;
+    if (state.mode === 'mp3' || state.mode === 'm4a' || state.mode === 'flac') {
+      state.audioOnlyTrackPref = val;
+    } else {
+      state.videoAudioTrackPref = val;
+    }
+    savePrefs();
+  }
+
+  function updateVideoOptionsVisibility() {
+    const url = (document.getElementById('urlInput').value || '').toLowerCase();
+    const isNewsPlat = url.includes('x.com') || url.includes('twitter.com') || url.includes('fxtwitter.com')
+      || url.includes('vxtwitter.com') || url.includes('t.co/') || url.includes('linkedin.com') || url.includes('lnkd.in');
+    const isSocial = isNewsPlat || url.includes('tiktok.com') || url.includes('douyin.com') || url.includes('iesdouyin.com')
+      || url.includes('facebook.com') || url.includes('fb.watch') || url.includes('instagram.com')
+      || url.includes('instagr.am') || url.includes('threads.net');
+    const isAudioMode = state.mode === 'mp3' || state.mode === 'm4a' || state.mode === 'flac';
+    const row = document.getElementById('videoOptionsRow');
+    const subBox = document.getElementById('subtitleBox');
+    const audioSel = document.getElementById('audioTrackSelect');
+    const audioLbl = document.getElementById('audioTrackLabel');
+    const optDual = document.getElementById('optDualAudio');
+    const notice = document.getElementById('socialOriginalNotice');
+
+    if (state.mode === 'srt') {
+      row.style.display = 'none';
+      notice.classList.remove('show');
+    } else if (isSocial) {
+      row.style.display = 'none';
+      notice.textContent = isAudioMode
+        ? 'Trích xuất âm thanh gốc (giữ 100% giọng nói & nhạc)'
+        : (isNewsPlat ? 'Hỗ trợ Video HD, Ảnh gốc & Tin tức / Bài viết (.TXT)' : 'Best Quality · Giữ 100% giọng nói & nhạc gốc');
+      notice.classList.add('show');
+    } else if (isAudioMode) {
+      row.style.display = 'grid';
+      row.style.gridTemplateColumns = '1fr';
+      if (subBox) subBox.style.display = 'none';
+      if (audioLbl) audioLbl.textContent = 'Giọng nói / Lồng tiếng YouTube (MrBeast, Mark Rober...)';
+      if (optDual) { optDual.disabled = true; optDual.hidden = true; }
+      const targetVal = (state.audioOnlyTrackPref && state.audioOnlyTrackPref !== 'dual_vi_en') ? state.audioOnlyTrackPref : 'auto';
+      audioSel.value = targetVal;
+      notice.classList.remove('show');
+    } else {
+      row.style.display = 'grid';
+      row.style.gridTemplateColumns = '1fr 1fr';
+      if (subBox) subBox.style.display = 'flex';
+      if (audioLbl) audioLbl.textContent = 'Lồng tiếng';
+      if (optDual) { optDual.disabled = false; optDual.hidden = false; }
+      audioSel.value = state.videoAudioTrackPref || 'dual_vi_en';
+      notice.classList.remove('show');
+    }
+  }
+
+  function onUrlChanged(val) {
+    lastAutoRetriedUrl = '';
+    const clean = val.trim();
+    document.getElementById('clearBtn').classList.toggle('show', clean.length > 0);
+    const badge = document.getElementById('platformBadge');
+    const u = clean.toLowerCase();
+    badge.className = 'platform-badge';
+
+    let aura = '#20D775';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) {
+      badge.textContent = 'YouTube 4K';
+      badge.classList.add('show', 'yt');
+      aura = '#EF4444';
+    } else if (u.includes('douyin.com') || u.includes('iesdouyin.com')) {
+      badge.textContent = 'Douyin';
+      badge.classList.add('show', 'dy');
+      aura = '#20D775';
+    } else if (u.includes('tiktok.com')) {
+      badge.textContent = u.includes('/photo/') ? 'TikTok Photo' : 'TikTok';
+      badge.classList.add('show', 'tt');
+      aura = '#2DD4BF';
+    } else if (u.includes('facebook.com') || u.includes('fb.watch')) {
+      badge.textContent = u.includes('/stories/') ? 'FB Story' : 'Facebook';
+      badge.classList.add('show', 'fb');
+      aura = '#3B82F6';
+    } else if (u.includes('instagram.com') || u.includes('instagr.am')) {
+      badge.textContent = (u.includes('/stories/') || u.includes('/s/')) ? 'IG Story' : 'Instagram';
+      badge.classList.add('show', 'ig');
+      aura = '#EC4899';
+    } else if (u.includes('threads.net')) {
+      badge.textContent = 'Threads';
+      badge.classList.add('show', 'ig');
+      aura = '#C084FC';
+    } else if (u.includes('linkedin.com') || u.includes('lnkd.in')) {
+      badge.textContent = u.includes('/pulse/') ? 'LinkedIn News' : 'LinkedIn';
+      badge.classList.add('show', 'li');
+      aura = '#0A66C2';
+    } else if (u.includes('x.com') || u.includes('twitter.com') || u.includes('fxtwitter.com') || u.includes('vxtwitter.com') || u.includes('t.co/')) {
+      badge.textContent = 'X / Twitter';
+      badge.classList.add('show', 'x');
+      aura = '#38BDF8';
+    } else if (u.includes('.m3u8')) {
+      badge.textContent = 'HLS';
+      badge.classList.add('show', 'hls');
+      aura = '#F59E0B';
+    } else {
+      badge.textContent = '';
+    }
+    document.documentElement.style.setProperty('--aura-color', aura);
+    updateVideoOptionsVisibility();
+  }
+
+  function clearUrl() {
+    const input = document.getElementById('urlInput');
+    input.value = '';
+    onUrlChanged('');
+    document.getElementById('previewCard').classList.remove('show', 'loading');
+    document.getElementById('progressCard').classList.remove('show');
+    document.getElementById('homeStudioSection').classList.remove('hidden');
+    input.focus();
+  }
+
+  function pasteFromClipboard() {
+    let text = '';
+    if (hasBridge && AndroidBridge.readClipboard) {
+      text = AndroidBridge.readClipboard();
+    }
+    if (text && text.trim()) {
+      const clean = extractUrl(text);
+      document.getElementById('urlInput').value = clean;
+      onUrlChanged(clean);
+      showToast('Đã dán link');
+    } else {
+      showToast('Clipboard trống');
+    }
+  }
+
+  function selectPreset(el) {
+    document.querySelectorAll('.opt-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    state.quality = el.getAttribute('data-q');
+    state.mode = el.getAttribute('data-m');
+    updateVideoOptionsVisibility();
+    savePrefs();
+  }
+
+  function analyzeCurrentUrl() {
+    const url = extractUrl(document.getElementById('urlInput').value);
+    if (!url) { showToast('Dán link trước'); return; }
+    if (!hasBridge) return;
+    const btn = document.getElementById('analyzeBtn');
+    btn.classList.add('spinning');
+    btn.disabled = true;
+    const pc = document.getElementById('previewCard');
+    pc.classList.add('show', 'loading');
+    document.getElementById('previewTitle').textContent = 'Đang phân tích luồng chất lượng cao...';
+    document.getElementById('previewTags').innerHTML = '';
+    AndroidBridge.analyzeUrl(url);
+  }
+
+  function onDownloadButtonClick() {
+    if (state.isDownloading) {
+      if (hasBridge) AndroidBridge.cancelDownload();
+      showToast('Đang hủy...');
+      return;
+    }
+    startDownload(state.engineMode);
+  }
+
+  function startDownload(engineOverride) {
+    const url = extractUrl(document.getElementById('urlInput').value);
+    if (!url) { showToast('Dán link video cần tải'); return; }
+    if (!hasBridge) return;
+
+    state.isDownloading = true;
+    updateDownloadButton(true);
+
+    document.getElementById('homeStudioSection').classList.add('hidden');
+    document.getElementById('progressCard').classList.add('show');
+    document.getElementById('errorBanner').classList.remove('show');
+    document.getElementById('doneActions').classList.remove('show');
+    document.getElementById('progTitle').textContent = 'Đang khởi chạy...';
+    document.getElementById('progPct').textContent = '0%';
+    const bar = document.getElementById('progBar');
+    bar.classList.add('active');
+    bar.style.width = '4%';
+    document.getElementById('progSpeed').textContent = 'Kết nối';
+    document.getElementById('progEta').textContent = 'ETA: --:--';
+    document.getElementById('progSize').textContent = '';
+    document.getElementById('progLog').textContent = '';
+
+    const payload = {
+      url: url,
+      quality: state.quality,
+      mode: state.mode,
+      audioTrack: document.getElementById('audioTrackSelect').value,
+      subtitleMode: document.getElementById('subtitleSelect').value,
+      useAria2: document.getElementById('aria2Toggle').checked,
+      engineMode: engineOverride || state.engineMode,
+      muxPhotoAudio: document.getElementById('muxPhotoAudioToggle').checked
+    };
+    AndroidBridge.startDownloadJson(JSON.stringify(payload));
+  }
+
+  let errorLoginPlatform = '';
+  let lastAutoRetriedUrl = '';
+  function openSocialLogin(platform) {
+    if (!hasBridge || !AndroidBridge.openSocialLogin) {
+      showToast('Chỉ hỗ trợ trên ứng dụng Android');
+      return;
+    }
+    AndroidBridge.openSocialLogin(platform);
+  }
+  function loginFromError() {
+    if (errorLoginPlatform) openSocialLogin(errorLoginPlatform);
+  }
+
+  function retryWithCloud() { startDownload('cloud'); }
+
+  function updateDownloadButton(downloading) {
+    const btn = document.getElementById('downloadBtn');
+    const ico = document.getElementById('downloadBtnIcon');
+    const txt = document.getElementById('downloadBtnText');
+    if (downloading) {
+      btn.classList.add('cancel');
+      ico.innerHTML = SVG_STOP_LG;
+      txt.textContent = 'HỦY TẢI';
+    } else {
+      btn.classList.remove('cancel');
+      ico.innerHTML = SVG_DOWNLOAD_LG;
+      txt.textContent = 'TẢI XUỐNG';
+    }
+  }
+
+  function openLastMedia() {
+    if (hasBridge && state.lastItem) AndroidBridge.openMedia(state.lastItem.uri, state.lastItem.mimeType);
+  }
+  function openLastDual() {
+    if (hasBridge && state.lastItem) AndroidBridge.openMultiTrackPlayer(state.lastItem.uri, state.lastItem.mimeType);
+  }
+  function shareLast(target) {
+    if (hasBridge && state.lastItem) AndroidBridge.shareMedia(state.lastItem.uri, target, state.lastItem.mimeType);
+  }
+  function openSystemGallery() { if (hasBridge) AndroidBridge.openGallery(); }
+
+  function triggerUpdateYtDlp(nightly) {
+    if (!hasBridge) return;
+    const btn = document.getElementById(nightly ? 'updateNightlyBtn' : 'updateStableBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang cập nhật...';
+    AndroidBridge.updateYtDlp(!!nightly);
+  }
+
+  function saveCookiesAction() {
+    if (!hasBridge) return;
+    const raw = document.getElementById('cookiesInput').value;
+    if (!raw.trim()) { showToast('Dán Cookies trước'); return; }
+    AndroidBridge.saveCookies(raw);
+  }
+  function clearCookiesAction() {
+    if (!hasBridge) return;
+    document.getElementById('cookiesInput').value = '';
+    AndroidBridge.clearCookies();
+  }
+
+  function openDonate() {
+    document.getElementById('aboutModal').classList.remove('show');
+    document.getElementById('donateModal').classList.add('show');
+  }
+  function closeDonate() { document.getElementById('donateModal').classList.remove('show'); }
+
+  function openAbout() {
+    document.getElementById('donateModal').classList.remove('show');
+    document.getElementById('aboutModal').classList.add('show');
+  }
+  function closeAbout() { document.getElementById('aboutModal').classList.remove('show'); }
+
+  function switchAboutToDonate() {
+    closeAbout();
+    setTimeout(openDonate, 120);
+  }
+
+  function copyDonateAccount() {
+    const stk = 'https://github.com/nguyenvuu190911-gif/falcon';
+    if (hasBridge && AndroidBridge.copyToClipboard) {
+      if (AndroidBridge.copyToClipboard('GitHub / APKPure', stk)) {
+        showToast('Đã sao chép STK GitHub / APKPure!');
+        return;
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(stk).then(() => showToast('Đã sao chép STK GitHub / APKPure!')).catch(() => showToast('Link: github.com/nguyenvuu190911-gif/falcon'));
+    } else {
+      showToast('Link: github.com/nguyenvuu190911-gif/falcon');
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '';
+    if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    return Math.round(bytes / 1024) + ' KB';
+  }
+  function formatDuration(sec) {
+    if (!sec || sec <= 0) return '';
+    const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderRecentShelf() {
+    const shelf = document.getElementById('recentShelf');
+    const lbl = document.getElementById('recentShelfLabel');
+    if (!shelf) return;
+    if (!state.history || state.history.length === 0) {
+      if (lbl) lbl.textContent = 'Hỗ trợ chuẩn gốc';
+      shelf.innerHTML = `
+        <div class="platform-strip">
+          <span class="plat-pill">YouTube 4K60</span>
+          <span class="plat-pill">TikTok · Photo</span>
+          <span class="plat-pill">IG Story · Highlight</span>
+          <span class="plat-pill">FB Story · Reel</span>
+          <span class="plat-pill">X · Tin tức</span>
+          <span class="plat-pill">LinkedIn</span>
+          <span class="plat-pill">Douyin</span>
+          <span class="plat-pill">HLS</span>
+        </div>
+      `;
+      return;
+    }
+
+    if (lbl) lbl.textContent = 'Gần đây';
+    const topItems = state.history.slice(0, 2);
+    shelf.innerHTML = `<div class="recent-list">` + topItems.map((it, idx) => `
+      <div class="recent-row">
+        <div class="recent-info">
+          <div class="recent-title">${escapeHtml(it.title || it.fileName)}</div>
+          <div class="recent-meta mono tnum">
+            <span class="mini-tag">${escapeHtml((it.platform || 'VIDEO').toUpperCase())}</span>
+            <span class="mini-tag blue">${escapeHtml(it.ext || 'MP4')}</span>
+            <span>${formatBytes(it.sizeBytes)}</span>
+          </div>
+        </div>
+        <div class="recent-actions">
+          <button class="mini-ico-btn play" onclick="playLibItem(${idx})" title="Xem">${SVG_PLAY_SM}</button>
+          <button class="mini-ico-btn cut" onclick="shareLibItem(${idx}, 'capcut')" title="CapCut">${SVG_CUT_SM}</button>
+        </div>
+      </div>
+    `).join('') + `</div>`;
+  }
+
+  function renderHistory(items) {
+    state.history = Array.isArray(items) ? items : [];
+    const count = state.history.length;
+    const sig = count + ':' + (count ? (state.history[0].id + ':' + state.history[count - 1].id) : '');
+    if (state.historyLoaded && sig === state.lastHistorySig) return;
+    state.lastHistorySig = sig;
+    state.historyLoaded = true;
+    document.getElementById('libCount').textContent = count;
+    const badge = document.getElementById('navLibBadge');
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.classList.toggle('show', count > 0);
+    renderRecentShelf();
+
+    const list = document.getElementById('libList');
+    if (count === 0) {
+      list.innerHTML = '<div class="empty-state">Chưa có video đã tải</div>';
+      return;
+    }
+
+    list.innerHTML = state.history.map((it, idx) => {
+      const dateStr = new Date(it.timestamp || Date.now()).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+      return `
+        <div class="lib-item" style="--i:${Math.min(idx, 8)}">
+          <div class="lib-title">${escapeHtml(it.title || it.fileName)}</div>
+          <div class="lib-meta mono tnum">
+            <span class="mini-tag">${escapeHtml((it.platform || 'VIDEO').toUpperCase())}</span>
+            <span class="mini-tag blue">${escapeHtml(it.ext || 'MP4')} · ${escapeHtml(it.quality || 'MAX')}</span>
+            <span>${formatBytes(it.sizeBytes)}</span>
+            <span>${dateStr}</span>
+          </div>
+          <div class="lib-actions">
+            <button class="act-btn primary" onclick="playLibItem(${idx})">▶ Xem</button>
+            <button class="act-btn dual" onclick="playLibDual(${idx})">🎧 Giọng</button>
+            <button class="act-btn capcut" onclick="shareLibItem(${idx}, 'capcut')">✂️ CapCut</button>
+            <button class="act-btn" style="color:#FCA5A5" onclick="deleteLibItem(${idx})">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function playLibItem(idx) {
+    const it = state.history[idx];
+    if (it && hasBridge) AndroidBridge.openMedia(it.uri, it.mimeType);
+  }
+  function playLibDual(idx) {
+    const it = state.history[idx];
+    if (it && hasBridge) AndroidBridge.openMultiTrackPlayer(it.uri, it.mimeType);
+  }
+  function shareLibItem(idx, target) {
+    const it = state.history[idx];
+    if (it && hasBridge) AndroidBridge.shareMedia(it.uri, target, it.mimeType);
+  }
+  function deleteLibItem(idx) {
+    const it = state.history[idx];
+    if (!it || !hasBridge) return;
+    if (confirm('Xóa file này khỏi Thư viện và Bộ sưu tập?')) {
+      AndroidBridge.deleteHistoryItem(it.id, true);
+      showToast('Đã xóa');
+    }
+  }
+
+  // ===== Android Kotlin -> JS Bridge =====
+  window.setIncomingUrl = function(raw) {
+    if(window.dismissFalconIntro) window.dismissFalconIntro();
+    const clean = extractUrl(raw);
+    if (!clean) return;
+    switchTab('download');
+    document.getElementById('urlInput').value = clean;
+    onUrlChanged(clean);
+    showToast('Đã nhận link');
+  };
+
+  window.onClipboardDetected = function(raw) {
+    const cur = document.getElementById('urlInput').value.trim();
+    if (!cur && raw) {
+      const clean = extractUrl(raw);
+      document.getElementById('urlInput').value = clean;
+      onUrlChanged(clean);
+    }
+  };
+
+  window.onEngineStatus = function(info) {
+    if (!info) return;
+    const dot = document.getElementById('engineDot');
+    const txt = document.getElementById('engineChipText');
+    const ver = document.getElementById('ytdlpVersionText');
+    if (info.ready) {
+      dot.classList.remove('warn');
+      txt.textContent = state.engineMode === 'cloud' ? 'Cloud' : 'Sẵn sàng';
+      ver.textContent = `yt-dlp ${info.ytdlpVersion || '2026'} · FFmpeg ${info.ffmpegReady ? '✓' : '✗'} · Aria2c ${info.aria2Ready ? '✓' : '✗'}`;
+    } else {
+      dot.classList.add('warn');
+      txt.textContent = 'Đang nạp...';
+      ver.textContent = 'Đang khởi tạo...';
+    }
+    const cb = document.getElementById('cookiesStatusBadge');
+    if (info.hasCookies) {
+      cb.textContent = `Đã nạp (${info.cookieCount || 1})`;
+      cb.className = 'platform-badge show dy';
+      cb.removeAttribute('style');
+    } else {
+      cb.textContent = 'Chưa nạp';
+      cb.className = 'platform-badge show';
+      cb.setAttribute('style', 'background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.25);color:var(--muted);');
+    }
+    const igBtn = document.getElementById('igLoginBtn');
+    const fbBtn = document.getElementById('fbLoginBtn');
+    const liBtn = document.getElementById('liLoginBtn');
+    const xBtn = document.getElementById('xLoginBtn');
+    if (igBtn) {
+      igBtn.textContent = info.hasIgSession ? '✓ Instagram' : '📸 Instagram';
+      igBtn.classList.toggle('connected', !!info.hasIgSession);
+    }
+    if (fbBtn) {
+      fbBtn.textContent = info.hasFbSession ? '✓ Facebook' : '📘 Facebook';
+      fbBtn.classList.toggle('connected', !!info.hasFbSession);
+    }
+    if (liBtn) {
+      liBtn.textContent = info.hasLiSession ? '✓ LinkedIn' : '💼 LinkedIn';
+      liBtn.classList.toggle('connected', !!info.hasLiSession);
+    }
+    if (xBtn) {
+      xBtn.textContent = info.hasXSession ? '✓ X / Twitter' : '𝕏 X / Twitter';
+      xBtn.classList.toggle('connected', !!info.hasXSession);
+    }
+  };
+
+  window.onSocialLoginSuccess = function(platform) {
+    const labelMap = { facebook: 'Facebook', instagram: 'Instagram', linkedin: 'LinkedIn', twitter: 'X (Twitter)' };
+    const label = labelMap[platform] || 'Tài khoản';
+    const u = extractUrl(document.getElementById('urlInput').value);
+    if (u && state.tab === 'download' && !state.isDownloading && lastAutoRetriedUrl !== u) {
+      lastAutoRetriedUrl = u;
+      showToast(`Đã kết nối ${label}! Đang tải lại...`);
+      setTimeout(() => startDownload('native'), 450);
+    } else {
+      showToast(`Đã kết nối ${label} thành công!`);
+    }
+  };
+
+  window.onAnalyzeResult = function(info) {
+    const btn = document.getElementById('analyzeBtn');
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+    if (!info) return;
+    const pc = document.getElementById('previewCard');
+    pc.classList.remove('loading');
+    pc.classList.add('show');
+    document.getElementById('previewThumb').src = info.thumbnail || './falcon_logo.png';
+    document.getElementById('previewTitle').textContent = info.title || 'Video';
+    const tags = [];
+    if (info.maxHeight) tags.push(`<span class="mini-tag">${info.maxHeight}p</span>`);
+    if (info.duration) tags.push(`<span class="mini-tag blue">${formatDuration(info.duration)}</span>`);
+    if (info.hasViAudio) tags.push(`<span class="mini-tag amber">VI</span>`);
+    if (info.hasEnAudio) tags.push(`<span class="mini-tag amber">EN</span>`);
+    document.getElementById('previewTags').innerHTML = tags.join('');
+  };
+
+  window.onAnalyzeError = function(msg) {
+    const btn = document.getElementById('analyzeBtn');
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+    const pc = document.getElementById('previewCard');
+    pc.classList.remove('loading', 'show');
+    showToast('Lỗi: ' + msg);
+  };
+
+  window.onDownloadStarted = function(title) {
+    document.getElementById('progTitle').textContent = title || 'Đang tải...';
+  };
+
+  window.onDownloadProgress = function(p) {
+    if (!p) return;
+    const pct = Math.max(0, Math.min(100, Number(p.pct || 0)));
+    document.getElementById('progPct').textContent = pct + '%';
+    document.getElementById('progBar').style.width = pct + '%';
+    if (p.speed) document.getElementById('progSpeed').textContent = p.speed;
+    if (p.eta) document.getElementById('progEta').textContent = p.eta;
+    if (p.size) document.getElementById('progSize').textContent = p.size;
+    if (p.log) document.getElementById('progLog').textContent = p.log;
+  };
+
+  window.onDownloadCompleted = function(item) {
+    state.isDownloading = false;
+    state.lastItem = item;
+    updateDownloadButton(false);
+    document.getElementById('progPct').textContent = '100%';
+    const bar = document.getElementById('progBar');
+    bar.style.width = '100%';
+    bar.classList.remove('active');
+    document.getElementById('progSpeed').textContent = 'Xong';
+    document.getElementById('progEta').textContent = 'Đã lưu';
+    if (item && item.title) document.getElementById('progTitle').textContent = item.title;
+    if (item && item.sizeBytes) document.getElementById('progSize').textContent = formatBytes(item.sizeBytes);
+    const subTxt = item && item.extraSubCount > 0 ? ` (+${item.extraSubCount} .SRT)` : '';
+    document.getElementById('doneLabel').textContent = `Đã lưu vào Bộ sưu tập${subTxt}`;
+    const doneEl = document.getElementById('doneActions');
+    doneEl.classList.remove('show');
+    void doneEl.offsetWidth;
+    doneEl.classList.add('show');
+    document.getElementById('errorBanner').classList.remove('show');
+  };
+
+  window.onDownloadError = function(msg) {
+    state.isDownloading = false;
+    updateDownloadButton(false);
+    document.getElementById('progBar').classList.remove('active');
+    document.getElementById('progLog').textContent = '';
+    const text = msg || 'Lỗi không xác định';
+    document.getElementById('errorText').textContent = '❌ ' + text;
+    const low = text.toLowerCase();
+    const loginBtn = document.getElementById('errorLoginBtn');
+    const needsAuth = low.includes('yêu cầu đăng nhập') || low.includes('đã hết hạn') || low.includes('kết nối lại');
+    if (low.includes('instagram') && needsAuth) {
+      errorLoginPlatform = 'instagram';
+      loginBtn.textContent = '🔐 Đăng nhập Instagram (1 chạm)';
+      loginBtn.style.display = 'inline-flex';
+    } else if (low.includes('facebook') && needsAuth) {
+      errorLoginPlatform = 'facebook';
+      loginBtn.textContent = '🔐 Đăng nhập Facebook (1 chạm)';
+      loginBtn.style.display = 'inline-flex';
+    } else if (low.includes('linkedin') && needsAuth) {
+      errorLoginPlatform = 'linkedin';
+      loginBtn.textContent = '🔐 Đăng nhập LinkedIn (1 chạm)';
+      loginBtn.style.display = 'inline-flex';
+    } else if ((low.includes('twitter') || low.includes('đăng nhập x')) && needsAuth) {
+      errorLoginPlatform = 'twitter';
+      loginBtn.textContent = '🔐 Đăng nhập X (1 chạm)';
+      loginBtn.style.display = 'inline-flex';
+    } else {
+      errorLoginPlatform = '';
+      loginBtn.style.display = 'none';
+    }
+    document.getElementById('errorBanner').classList.add('show');
+  };
+
+  window.onHistoryLoaded = function(items) { renderHistory(items); };
+
+  window.onCookiesSaved = function(res) {
+    if (res && res.ok) {
+      if (res.cleared) showToast('Đã xóa Cookies');
+      else showToast(`Đã lưu (${res.count} dòng)`);
+    } else {
+      showToast('Cookies không hợp lệ');
+    }
+  };
+
+  window.onYtDlpUpdated = function(res) {
+    const sBtn = document.getElementById('updateStableBtn');
+    const nBtn = document.getElementById('updateNightlyBtn');
+    sBtn.disabled = false; sBtn.textContent = 'Cập nhật Stable';
+    nBtn.disabled = false; nBtn.textContent = 'Cập nhật Nightly';
+    if (res && res.status === 'ERROR') showToast('Lỗi cập nhật');
+    else showToast(`yt-dlp ${res && res.version ? res.version : 'mới nhất'} ✓`);
+  };
+
+  window.onAndroidBackPressed = function() {
+    if (document.getElementById('aboutModal').classList.contains('show')) {
+      closeAbout();
+      return true;
+    }
+    if (document.getElementById('donateModal').classList.contains('show')) {
+      closeDonate();
+      return true;
+    }
+    if (state.tab !== 'download') {
+      switchTab('download');
+      return true;
+    }
+    return false;
+  };
+
+  loadPrefs();
+</script>
+</body>
+</html>
+

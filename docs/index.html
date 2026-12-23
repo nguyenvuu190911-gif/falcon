@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FALCON v6.5.6 — On-Device 4K60, Dual-Audio & Story Downloader for Android</title>
+  <meta name="description" content="Download YouTube 4K60 with Dual-Audio (VI + EN) & soft subtitles, TikTok no-watermark, Facebook & Instagram Stories natively on Android with yt-dlp, FFmpeg, and Aria2c." />
+  <meta name="keywords" content="FALCON Android, video downloader Android, YouTube 4K dual audio, download Facebook Story, Instagram Story downloader, MP3 320k, open source Android app" />
+  <meta name="author" content="Phong Vu (phongvu-dev · FALCON Studio)" />
+  <meta name="theme-color" content="#040912" />
+
+  <!-- OpenGraph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FALCON v6.5.6 — Fast On-Device 4K60 & Dual-Audio Downloader for Android" />
+  <meta property="og:description" content="Native yt-dlp + FFmpeg + Aria2c 16-thread engine. Dual-audio VI+EN, embedded subtitles, FB/IG Stories, MP3 320k/FLAC, CapCut handoff. Open-source GPL-3.0." />
+  <meta property="og:image" content="assets/falcon-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FALCON v6.5.6 — On-Device 4K60 & Dual-Audio Downloader" />
+  <meta name="twitter:description" content="4K60 YouTube, Dual-Audio VI+EN, TikTok, Facebook & Instagram Stories on Android. Free & Open-Source." />
+  <meta name="twitter:image" content="assets/falcon-banner.png" />
+
+  <link rel="icon" type="image/png" href="assets/falcon-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Structured Data for Google SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FALCON",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Android 7.0+",
+    "softwareVersion": "6.5.6",
+    "fileSize": "136.5MB",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Phong Vu",
+      "alternateName": "phongvu-dev"
+    },
+    "downloadUrl": "https://apkpure.com/p/com.phongvu.videodownloader",
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html"
+  }
+  </script>
+</head>
+<body>
+  <div class="aurora aurora-1" aria-hidden="true"></div>
+  <div class="aurora aurora-2" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="assets/falcon-icon.png" alt="FALCON" class="brand-logo" />
+        <span class="brand-name">FALCON</span>
+        <span class="pill-ver">v6.5.6</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#screenshots" data-i18n="nav_screens">Screenshots</a>
+        <a href="#how-to-download" data-i18n="nav_install">Install Guide</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="langToggle" class="btn-ghost" type="button" aria-label="Switch language">VI / EN</button>
+        <a href="#download" class="btn-primary btn-sm" data-i18n="nav_cta">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="badge-live">
+          <span class="dot"></span>
+          <span data-i18n="hero_badge">Published on APKPure · Open-Source GPL-3.0 · v6.5.6</span>
+        </div>
+        <h1 data-i18n="hero_title">One Tap. 4K60 Video, Dual-Audio &amp; Social Stories — Directly On-Device.</h1>
+        <p class="hero-sub" data-i18n="hero_sub">
+          FALCON runs native <strong>yt-dlp, FFmpeg, and 16-thread Aria2c</strong> right on your Android phone. Save YouTube 4K with both English &amp; Vietnamese dubs + embedded subtitles, TikTok without watermark, and Facebook/Instagram Stories at original quality.
+        </p>
+
+        <div class="cta-group" id="download">
+          <a class="btn-primary btn-lg track-link" data-channel="link4m_apkpure" href="https://link4m.org/xLUjcm" target="_blank" rel="noopener">
+            <span data-i18n="cta_link4m">Support Dev &amp; Download (Link4M → APKPure)</span>
+            <small data-i18n="cta_link4m_sub">~30s transparent Link4M step · Keeps FALCON 100% free</small>
+          </a>
+          <a class="btn-secondary btn-lg track-link" data-channel="direct_apkpure" href="https://apkpure.com/p/com.phongvu.videodownloader" target="_blank" rel="noopener">
+            <span data-i18n="cta_direct">Direct APKPure Download</span>
+            <small>apkpure.com · v6.5.6 (136.5 MB)</small>
+          </a>
+        </div>
+
+        <div class="secondary-links">
+          <a class="track-link" data-channel="link4m_drive" href="https://link4m.net/X4eO9" target="_blank" rel="noopener" data-i18n="link_drive">Backup Mirror (Link4M → Google Drive)</a>
+          <span>·</span>
+          <a class="track-link" data-channel="github_repo" href="https://github.com/nguyenvuu190911-gif/falcon" target="_blank" rel="noopener">GitHub Source (GPL-3.0)</a>
+          <span>·</span>
+          <button id="openQrBtn" class="text-btn" type="button" data-i18n="link_qr">Scan QR Code</button>
+        </div>
+
+        <div class="trust-row">
+          <div><strong>100%</strong><span data-i18n="stat_local">On-Device Engine</span></div>
+          <div><strong>4K60</strong><span data-i18n="stat_res">Max Quality &amp; FLAC</span></div>
+          <div><strong>VI+EN</strong><span data-i18n="stat_dual">Dual Audio + Subs</span></div>
+          <div><strong>38/38</strong><span data-i18n="stat_tests">Verified Unit Tests</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="phone-frame">
+          <img src="assets/screen-download.png" alt="FALCON Android Download UI" />
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section container">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="feat_eye">BUILT FOR QUALITY &amp; SPEED</span>
+        <h2 data-i18n="feat_title">Everything You Need in One Clean Android App</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-tag">DUAL-AUDIO</div>
+          <h3 data-i18n="f1_t">One File, Two Languages</h3>
+          <p data-i18n="f1_d">Mux English + Vietnamese dubbed audio tracks and soft VI/EN subtitles into a single file. Switch voices offline in KMPlayer or VLC to practice listening anywhere.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag">16× TURBO</div>
+          <h3 data-i18n="f2_t">Native yt-dlp + Aria2c + FFmpeg</h3>
+          <p data-i18n="f2_d">Runs natively on your phone's residential IP with 16-thread Aria2c acceleration and Foreground Service wake-lock so long 4K downloads finish reliably.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag">STORIES &amp; REELS</div>
+          <h3 data-i18n="f3_t">Facebook, IG, TikTok, X &amp; LinkedIn</h3>
+          <p data-i18n="f3_d">Handles Facebook /share/v/ redirects, targets the exact Story ID (never the wrong first story), prioritizes 1080p+ DASH streams, and removes TikTok watermarks.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag">AUDIO STUDIO</div>
+          <h3 data-i18n="f4_t">MP3 320k, M4A &amp; FLAC Lossless</h3>
+          <p data-i18n="f4_d">Extract crisp audio or standalone .SRT subtitles. Choose original voice or localized dub track directly for multi-language YouTube channels.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag">CREATOR FLOW</div>
+          <h3 data-i18n="f5_t">Direct Gallery &amp; CapCut Handoff</h3>
+          <p data-i18n="f5_d">Saves directly into MediaStore (Movies &amp; Music) and lets you jump straight into CapCut, KMPlayer, VLC, or Android Share with a single tap.</p>
+        </article>
+        <article class="card">
+          <div class="card-tag">PRIVACY FIRST</div>
+          <h3 data-i18n="f6_t">Local-Only Session Cookies</h3>
+          <p data-i18n="f6_d">Optional 1-tap login for private Facebook/Instagram Stories stays strictly on your device. No tracking SDKs, no hidden adware, open-source GPL-3.0 code.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SCREENSHOTS -->
+    <section id="screenshots" class="section container">
+      <div class="section-head">
+        <span class="eyebrow">LIQUID GLASS UI</span>
+        <h2 data-i18n="scr_title">Clean Dark Interface — Zero Visual Clutter</h2>
+      </div>
+      <div class="shots-row">
+        <figure class="shot"><img src="assets/screen-download.png" alt="Main downloader UI" loading="lazy" /><figcaption data-i18n="s1">4K &amp; Dual-Audio Selector</figcaption></figure>
+        <figure class="shot"><img src="assets/screen-audio.png" alt="Audio extraction UI" loading="lazy" /><figcaption data-i18n="s2">MP3 320k &amp; Dubbing Track</figcaption></figure>
+        <figure class="shot"><img src="assets/screen-fb-done.png" alt="Completed Facebook download" loading="lazy" /><figcaption data-i18n="s3">100% Saved · CapCut Handoff</figcaption></figure>
+        <figure class="shot"><img src="assets/screen-settings.png" alt="Turbo engine settings" loading="lazy" /><figcaption data-i18n="s4">16-Thread Turbo &amp; Local Login</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- TRANSPARENT LINK4M & INSTALL GUIDE -->
+    <section id="how-to-download" class="section container">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="inst_eye">TRANSPARENT DOWNLOAD GUIDE</span>
+        <h2 data-i18n="inst_title">How to Install FALCON v6.5.6 in 4 Steps</h2>
+        <p class="section-sub" data-i18n="inst_sub">Using our Link4M link (~30s mission) supports ongoing free updates. Prefer skipping straight to APKPure? The direct link is always available above.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card"><span class="step-num">01</span><h3 data-i18n="st1_t">Open Link4M or Scan QR</h3><p data-i18n="st1_d">Tap <code>link4m.org/xLUjcm</code> or scan the QR code below with your Android phone.</p></div>
+        <div class="step-card"><span class="step-num">02</span><h3 data-i18n="st2_t">Complete Quick Check (~30s)</h3><p data-i18n="st2_d">Follow the brief Link4M verification step and paste the confirmation code.</p></div>
+        <div class="step-card"><span class="step-num">03</span><h3 data-i18n="st3_t">Land on Official APKPure</h3><p data-i18n="st3_d">You are redirected directly to the verified FALCON v6.5.6 page on APKPure.</p></div>
+        <div class="step-card"><span class="step-num">04</span><h3 data-i18n="st4_t">Download APK &amp; Open</h3><p data-i18n="st4_d">Tap Download APK (136.5 MB), allow browser installs if prompted, and start downloading.</p></div>
+      </div>
+
+      <div class="qr-banner">
+        <img src="assets/qr-link4m-apkpure.png" alt="QR Code for Link4M APKPure" class="qr-img" />
+        <div class="qr-copy">
+          <h3 data-i18n="qr_title">Scan on Your Android Phone</h3>
+          <p data-i18n="qr_desc">Points transparently to <strong>https://link4m.org/xLUjcm</strong> → Official APKPure <strong>FALCON v6.5.6</strong>.</p>
+          <div class="qr-actions">
+            <a class="btn-primary track-link" data-channel="qr_link4m" href="https://link4m.org/xLUjcm" target="_blank" rel="noopener">https://link4m.org/xLUjcm</a>
+            <a class="btn-ghost track-link" data-channel="qr_direct" href="https://apkpure.com/p/com.phongvu.videodownloader" target="_blank" rel="noopener" data-i18n="qr_direct_btn">Or Open APKPure Directly</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEVELOPER -->
+    <section class="section container">
+      <div class="dev-card">
+        <img src="assets/falcon-icon.png" alt="FALCON Studio" class="dev-avatar" />
+        <div>
+          <span class="eyebrow">DEVELOPER · FALCON STUDIO</span>
+          <h3>Phong Vu (<code>phongvu-dev</code>)</h3>
+          <p data-i18n="dev_bio">Independent Android &amp; Python engineer building fast, privacy-first on-device media tools for everyday users, language learners, and mobile creators.</p>
+          <div class="dev-links">
+            <a href="https://github.com/nguyenvuu190911-gif/falcon" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://apkpure.com/p/com.phongvu.videodownloader" target="_blank" rel="noopener">APKPure</a>
+            <a href="mailto:nguyenvuu190911@gmail.com">nguyenvuu190911@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section container">
+      <div class="section-head">
+        <span class="eyebrow">FAQ</span>
+        <h2 data-i18n="faq_title">Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary data-i18n="q1">Why is the APK ~136 MB?</summary>
+          <p data-i18n="a1">FALCON bundles native on-device Python, yt-dlp, FFmpeg, and Aria2c binaries for both arm64-v8a and armeabi-v7a so 4K muxing and dual-audio merging happen 100% locally on your phone without relying on remote servers.</p>
+        </details>
+        <details>
+          <summary data-i18n="q2">Is Link4M mandatory to download FALCON?</summary>
+          <p data-i18n="a2">No. We clearly offer both the Link4M support link (which helps fund ongoing free updates) and the direct APKPure link plus full GPL-3.0 source code on GitHub.</p>
+        </details>
+        <details>
+          <summary data-i18n="q3">How do I switch English &amp; Vietnamese audio tracks offline?</summary>
+          <p data-i18n="a3">Select "Song ngữ VI + EN" and "Nhúng VI + EN" before downloading. Open the saved video in KMPlayer, VLC, or MPV and tap the Audio Track / Subtitle menu.</p>
+        </details>
+        <details>
+          <summary data-i18n="q4">Are my Facebook or Instagram login cookies safe?</summary>
+          <p data-i18n="a4">Yes. Login is completely optional (only needed for private Stories) and cookies are stored locally on your device only. You can clear them anytime in Settings.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© 2026 <strong>FALCON Studio</strong> · Built by Phong Vu (<code>phongvu-dev</code>) · Licensed under GNU GPL-3.0</p>
+      <div class="footer-links">
+        <a href="privacy.html" data-i18n="nav_privacy">Privacy Policy</a>
+        <a href="https://apkpure.com/p/com.phongvu.videodownloader" target="_blank" rel="noopener">APKPure</a>
+        <a href="https://github.com/nguyenvuu190911-gif/falcon" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:nguyenvuu190911@gmail.com">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- QR Modal -->
+  <div id="qrModal" class="modal" hidden>
+    <div class="modal-card">
+      <button id="closeQrBtn" class="modal-close" type="button" aria-label="Close">×</button>
+      <h3>FALCON v6.5.6 · Link4M → APKPure</h3>
+      <img src="assets/qr-link4m-apkpure.png" alt="QR Code" class="qr-modal-img" />
+      <p><code>https://link4m.org/xLUjcm</code></p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

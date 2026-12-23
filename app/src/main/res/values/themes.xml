@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PhongVu.LiquidGlass" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#020612</item>
+        <item name="android:navigationBarColor">#020612</item>
+        <item name="android:windowBackground">#020612</item>
+        <item name="colorPrimary">#20D775</item>
+        <item name="colorSecondary">#121B27</item>
+    </style>
+</resources>
