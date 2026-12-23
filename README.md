@@ -65,6 +65,13 @@ Most Android downloaders either rely on unstable third-party web servers, flood 
 | **Backup Mirror via Link4M → Google Drive** | [link4m.net/X4eO9](https://link4m.net/X4eO9) | Direct APK backup on Google Drive |
 
 > **Transparency Note:** The Link4M links above are ad-supported. You may use the direct APKPure link or build from source.
+>
+> ### Separate Windows download
+>
+> The Windows executable is a separate download; this repository contains the Android source.
+>
+> - [Windows EXE via Link4M](https://link4m.net/Krzr6qh) (ad-supported)
+> - [Windows EXE on Google Drive](https://drive.google.com/file/d/1nrYET58lEBbkbN7zh5n4jEENXbfDeBkd/view?usp=drive_link)
 
 ---
 
