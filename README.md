@@ -61,10 +61,10 @@ Most Android downloaders either rely on unstable third-party web servers, flood 
 | Option | Link | Notes |
 |---|---|---|
 | **Official APKPure (Direct)** | [apkpure.com/p/com.phongvu.videodownloader](https://apkpure.com/p/com.phongvu.videodownloader) | Verified APK directly on APKPure |
-| **Support Developer via Link4M → APKPure** | [link4m.org/xLUjcm](https://link4m.org/xLUjcm) | Transparent ~30s Link4M mission redirecting to official APKPure — helps keep FALCON 100% free! |
+| **Support Developer via Link4M → APKPure** | [link4m.net/zKvuLs](https://link4m.net/zKvuLs) | Ad-supported Link4M link to FALCON on APKPure |
 | **Backup Mirror via Link4M → Google Drive** | [link4m.net/X4eO9](https://link4m.net/X4eO9) | Direct APK backup on Google Drive |
 
-> **Transparency Note:** `link4m.org/xLUjcm` and `link4m.net/X4eO9` are ad-supported short links that redirect to the exact same official APKPure / Google Drive release. You are always free to use the direct APKPure link or build from source below.
+> **Transparency Note:** The Link4M links above are ad-supported. You may use the direct APKPure link or build from source.
 
 ---
 
