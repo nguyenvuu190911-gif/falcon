@@ -37,7 +37,7 @@
 | Kênh tải | Liên kết | Ghi chú |
 |---|---|---|
 | **APKPure chính thức (Trực tiếp)** | [apkpure.com/p/com.phongvu.videodownloader](https://apkpure.com/p/com.phongvu.videodownloader) | Bản APK đã kiểm duyệt trực tiếp trên APKPure |
-| **Ủng hộ tác giả qua Link4M → APKPure** | [link4m.org/xLUjcm](https://link4m.org/xLUjcm) | Qua bước xác nhận Link4M (~30s) rồi mở thẳng APKPure — giúp duy trì FALCON miễn phí 100% |
+| **Ủng hộ tác giả qua Link4M → APKPure** | [link4m.net/zKvuLs](https://link4m.net/zKvuLs) | Liên kết qua Link4M đến trang FALCON trên APKPure |
 | **Link dự phòng (Link4M → Google Drive)** | [link4m.net/X4eO9](https://link4m.net/X4eO9) | Bản APK dự phòng trên Google Drive |
 
 ---
